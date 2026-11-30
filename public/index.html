@@ -99,6 +99,9 @@
     /* Cartões: hairline, sem raio, sem sombra */
     .folha { background: var(--surface); border: 1px solid var(--line); }
     .pilha > .folha + .folha { margin-top: 16px; }
+    .filtro { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 20px; border-bottom: 1px solid var(--line); }
+    .filtro label { margin: 0; }
+    .filtro select { width: auto; min-width: 200px; max-width: 100%; }
     .folha > .topo { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 52px; padding: 0 20px; border-bottom: 1px solid var(--line); }
     .corpo { padding: 20px; }
     .duas { display: grid; grid-template-columns: 320px 1fr; gap: 16px; align-items: start; }
@@ -254,7 +257,7 @@
       .conta { display: none; }
       .banda { position: static; height: 56px; padding: 0 16px; }
       .conteudo { padding: 16px 16px 48px; }
-      .folha > .topo, .corpo, .faixa-chave, .resumo, .trecho { padding-left: 16px; padding-right: 16px; }
+      .folha > .topo, .filtro, .corpo, .faixa-chave, .resumo, .trecho { padding-left: 16px; padding-right: 16px; }
       .callout { margin: 0 16px 16px; }
       .faixa-chave { flex-direction: column; align-items: flex-start; }
       .esconde-estreito { display: none; }
@@ -320,7 +323,7 @@
         <div class="conteudo">
           <div class="alerta" role="alert"></div>
           <p class="lead">Dá a um agente de IA (Claude Code, Cursor, ness.work…) acesso só de leitura aos pacotes que você marcar. Cada agente tem a sua chave.</p>
-          <details class="como"><summary>Como usar</summary><ol><li>Dê um nome ao agente e marque os pacotes dele. Se quiser, restrinja a algumas normas do pacote.</li><li>Clique em Gerar chave e copie a chave na hora: ela não aparece de novo.</li><li>Na aba Conectar um agente, siga a receita do agente que vai usar.</li><li>Para mudar os pacotes de uma chave, revogue e gere outra. Abra uma linha da lista para ver o que ela libera e quem a criou.</li></ol></details>
+          <details class="como"><summary>Como usar</summary><ol><li>Dê um nome ao agente e marque os pacotes dele. Se quiser, restrinja a algumas normas do pacote.</li><li>Clique em Gerar chave e copie a chave na hora: ela não aparece de novo.</li><li>Na aba Conectar um agente, siga a receita do agente que vai usar.</li><li>Para mudar os pacotes de uma chave, revogue e gere outra. Abra uma linha da lista para ver o que ela libera e quem a criou.</li><li>Para saber quem tem acesso a um pacote, escolha o pacote no filtro acima da lista (aparece quando há mais de um pacote).</li></ol></details>
           <p class="oculto" id="nova-status" role="status"></p>
           <div id="nova-saida"></div>
           <div class="duas">
@@ -351,6 +354,11 @@
             </form>
             <div class="folha">
               <div class="topo"><h2>Chaves emitidas</h2><button type="button" class="texto" id="ver-revogadas" hidden></button></div>
+              <div class="filtro" id="filtro-chaves" hidden>
+                <label for="filtro-pacote">Quem tem acesso a</label>
+                <select id="filtro-pacote"></select>
+                <span class="apoio" id="filtro-info" role="status"></span>
+              </div>
               <table>
                 <thead><tr><th>Agente</th><th>Destino</th><th class="esconde-estreito">Último uso</th></tr></thead>
                 <tbody id="lista-chaves"></tbody>

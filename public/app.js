@@ -1,4 +1,5 @@
 // ness.know — admin. Todo texto vindo do servidor entra por textContent.
+import { chavesComPacote } from "./filtro.js";
 import { mensagemEnvio, mensagemPronta } from "./mensagem.js";
 import { resumoDoPadrao } from "./padrao.js";
 const $ = (s) => document.querySelector(s);
@@ -397,11 +398,33 @@ function desenharChaves() {
   const ver = $("#ver-revogadas");
   ver.hidden = !revogadas;
   ver.textContent = verRevogadas ? "Esconder revogadas" : `Mostrar ${plural(revogadas, "revogada", "revogadas")}`;
-  const visiveis = verRevogadas ? chaves : ativas;
+  const base = verRevogadas ? chaves : ativas;
+  const slug = montarFiltro(base);
+  const { lista: visiveis, oauth } = chavesComPacote(base, slug);
+  const info = $("#filtro-info");
+  info.replaceChildren();
+  if (slug) {
+    info.append(`${plural(visiveis.length, "chave", "chaves")} com este pacote.`);
+    if (oauth) info.append(` ${plural(oauth, "chave OAuth fica", "chaves OAuth ficam")} de fora: ${oauth === 1 ? "vale" : "valem"} pelas regras de `, botao("Acesso por pessoa", "texto", () => abrir("acesso", true)), ".");
+  }
   $("#lista-chaves").replaceChildren(
-    ...(visiveis.length ? visiveis.flatMap(linhaChave) : [vazio(3, "Nenhuma chave ativa", "Gere a primeira ao lado para conectar um agente.")]),
+    ...(visiveis.length
+      ? visiveis.flatMap(linhaChave)
+      : [slug ? vazio(3, "Nenhuma chave com este pacote", "Troque o filtro ou gere uma chave marcando este pacote.") : vazio(3, "Nenhuma chave ativa", "Gere a primeira ao lado para conectar um agente.")]),
   );
 }
+/** Mostra o filtro quando há mais de um pacote e alguma chave; devolve o pacote escolhido ("" = todos). */
+function montarFiltro(base) {
+  const sel = $("#filtro-pacote");
+  const atual = sel.value;
+  const quer = pacotes.length > 1 && base.some((c) => c.origem !== "oauth");
+  $("#filtro-chaves").hidden = !quer;
+  if (!quer) return "";
+  sel.replaceChildren(new Option("Todos os pacotes", ""), ...pacotes.map((p) => new Option(p.nome, p.slug)));
+  sel.value = pacotes.some((p) => p.slug === atual) ? atual : "";
+  return sel.value;
+}
+$("#filtro-pacote").addEventListener("change", () => desenharChaves());
 const chavesAbertas = new Set();
 const linhaDetalhe = (rotulo, valor) => {
   const d = el("div", null, "kv");
