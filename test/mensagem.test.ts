@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mensagemPronta } from "../public/mensagem.js";
+import { mensagemEnvio, mensagemPronta } from "../public/mensagem.js";
 
 const base = {
   nome: "perito",
@@ -24,5 +24,19 @@ describe("mensagem pronta para o usuário da chave", () => {
 
   it("sem pacotes, diz nenhum em vez de deixar o campo vazio", () => {
     expect(mensagemPronta({ ...base, pacotes: [] })).toContain("Pacotes liberados: nenhum");
+  });
+});
+
+describe("mensagemEnvio", () => {
+  const m = mensagemEnvio({ empresa: "Cliente X", pacote: "Cliente X", endereco: "https://know.ness.com.br/enviar", token: "nessup_abc", validade: "365 dias" });
+  it("traz o endereço, a chave, o passo a passo e os cuidados", () => {
+    expect(m).toContain("https://know.ness.com.br/enviar");
+    expect(m).toContain("Chave de envio: nessup_abc");
+    expect(m).toContain("1. Abra");
+    expect(m).toContain("A chave só envia");
+  });
+  it("não usa a grafia antiga da marca nem exclamação além da saudação", () => {
+    expect(m).not.toContain("ness.KNOW");
+    expect(m.split("!").length - 1).toBe(1);
   });
 });

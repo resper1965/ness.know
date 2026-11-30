@@ -62,7 +62,7 @@ Cada empresa tem um **pacote** e uma **chave** só dela. O filtro é aplicado no
 2. Na aba **Pacotes**, abra o pacote e defina a **cota de documentos**, se quiser limitar.
 3. Na aba **Chaves**, gere uma chave com o pacote da empresa (e, se for o caso, os pacotes comuns), com **validade** (por exemplo, 1 ano). A chave aparece uma vez; entregue por um canal seguro.
 4. Acompanhe o uso na lista de chaves ("chamadas em 30 dias"). O limite de 240 chamadas por minuto vale por chave.
-5. **Se a empresa sobe o próprio conteúdo:** na aba **Envio por empresa**, gere uma **chave de envio** para o pacote dela (precisa de cota, definida no passo 2). É outra credencial, com outro prefixo (`nessup_`): ela só grava no pacote da empresa, não lê pelo MCP, e a chave do MCP não grava. Entregue à empresa essa chave e o endereço `https://know.ness.com.br/enviar`. A chave vence em 1 ano e se revoga na mesma aba.
+5. **Se a empresa sobe o próprio conteúdo:** na aba **Chaves de envio**, gere uma **chave de envio** para o pacote dela (precisa de cota, definida no passo 2). É outra credencial, com outro prefixo (`nessup_`): ela só grava no pacote da empresa, não lê pelo MCP, e a chave do MCP não grava. Entregue à empresa essa chave e o endereço `https://know.ness.com.br/enviar`. A chave vence em 1 ano e se revoga na mesma aba.
 
 **Access para o envio pela empresa** (uma vez): a empresa não tem login no Access da ness., então estes caminhos precisam de **Bypass** (política Bypass, Include Everyone), como o `/mcp`: `enviar` e `api/envio/*`. Quem os protege é a chave de envio, o limite por chave (30 chamadas por minuto) e o limite de falhas por IP. O resto do painel continua atrás do Access. Depois do deploy, teste: abrir `https://know.ness.com.br/enviar` sem login deve mostrar a página, e `curl https://know.ness.com.br/api/envio/documentos` deve responder 401 em JSON (e não redirecionar para o login).
 
@@ -71,7 +71,7 @@ Cada empresa tem um **pacote** e uma **chave** só dela. O filtro é aplicado no
 **O que a empresa pode fazer com a chave de envio:** listar, enviar (até 15 MB por arquivo e até a cota de documentos) e apagar documentos do próprio pacote. Enviar de novo um arquivo com o mesmo título substitui a versão anterior sem gastar cota. Ela não vê outros pacotes, não cria chaves e não mexe em regras de acesso. Cada envio e cada exclusão entram em `auditoria` (`envio.enviar`, `envio.apagar`), com o título e sem o conteúdo.
 
 **Remover** (a empresa saiu ou pediu a exclusão dos dados):
-1. Revogue a chave do MCP (aba Chaves) e a de envio (aba Envio por empresa) e tire o pacote das regras de acesso e das skills. Enquanto algo usar o pacote, a exclusão responde 409 e lista o que falta.
+1. Revogue a chave do MCP (aba Chaves) e a de envio (aba Chaves de envio) e tire o pacote das regras de acesso e das skills. Enquanto algo usar o pacote, a exclusão responde 409 e lista o que falta.
 2. Na aba **Pacotes**, abra o pacote, clique em **Excluir pacote** e digite o slug. Isso apaga os documentos, os arquivos, os trechos e os vetores. Não dá para desfazer.
 3. Se o faBRAINzio liga o pacote a uma organização (`org_pacotes`), tire a ligação lá: o ness.know não enxerga essa tabela.
 
