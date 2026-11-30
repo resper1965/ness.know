@@ -62,7 +62,7 @@ async function api(caminho, opcoes = {}) {
   }
   if (r.status === 401 || r.status === 403 || r.redirected || r.type === "opaqueredirect") throw new SemAcesso();
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(j.erro ? `${j.erro[0].toUpperCase()}${j.erro.slice(1)}.` : `O servidor respondeu ${r.status}. Tente de novo em instantes.`), { dados: j });
+  if (!r.ok) throw Object.assign(new Error(j.erro ? `${j.erro[0].toUpperCase()}${j.erro.slice(1)}.` : `O servidor respondeu ${r.status}. Tente de novo em instantes.`), { dados: j, codigo: [r.status, r.headers.get("cf-ray")].filter(Boolean).join(" · ") });
   return j;
 }
 function falhou(err, destino) {
@@ -205,7 +205,7 @@ const quandoIso = (s) => quando(s ? s.replace(/Z$/, "") : s); // as fontes devol
 const TIPO_FONTE = { lote: "Coleta periódica", ao_vivo: "Consulta ao vivo", embutido: "Base embutida" };
 function estadoFonte(f) {
   if (!f.ativa) return ["Pausada", "vencendo"];
-  if (f.ultimo_erro) return ["Com erro", "vencendo"];
+  if (f.ultimo_erro) return ["Com erro", "falha"];
   if (f.aviso) return ["Desatualizada", "vencendo"];
   return [{ lote: "Em dia", ao_vivo: "Ao vivo", embutido: "Embutida" }[f.modo] ?? "Em dia", null];
 }
@@ -225,7 +225,7 @@ async function carregarFontes() {
       ? fontes.map((f) => {
           const [estado, cls] = estadoFonte(f);
           const nome = [el("strong", f.fonte || f.id), el("code", f.id, "sub"), licencaFonte(f.licenca)];
-          if (f.ultimo_erro && f.erro) nome.push(el("span", `Erro: ${f.erro}`, "sub vencendo"));
+          if (f.ultimo_erro && f.erro) nome.push(el("span", `Erro: ${f.erro}`, "sub falha"));
           const coleta = f.modo === "embutido" ? [`Gerada em ${f.coletado_em ? fmtData.format(new Date(f.coletado_em)) : "—"}`] : f.modo === "ao_vivo" ? ["Sob consulta", el("span", f.coletado_em ? `última ${quandoIso(f.coletado_em)}` : "ainda não consultada", "sub")] : [quandoIso(f.coletado_em), el("span", f.frescor || "", "sub")];
           const tr = el("tr");
           tr.append(celula(nome), celula([TIPO_FONTE[f.modo] ?? f.modo, el("span", f.categoria === "conhecimento" ? "Conhecimento" : "Dado", "sub"), f.versao ? el("span", `versão ${f.versao}`, "sub") : null], "esconde-estreito"), celula(coleta, "esconde-estreito"), celula(f.modo === "ao_vivo" ? "—" : String(f.itens ?? "—"), "num"), celula(el("span", estado, cls ? `sub ${cls}` : null)));
@@ -816,7 +816,7 @@ async function comRetentativa(carregar, tbody, colunas, titulo) {
     const tr = el("tr");
     const td = el("td", null, "vazio");
     td.colSpan = colunas;
-    td.append(el("strong", titulo), `${err.message} `, botao("Tentar de novo", "secundario pequeno", () => comRetentativa(carregar, tbody, colunas, titulo)));
+    td.append(el("strong", titulo), `${err.message} `, ...(err.codigo ? [el("code", `código ${err.codigo}`, "sub"), " "] : []), botao("Tentar de novo", "secundario pequeno", () => comRetentativa(carregar, tbody, colunas, titulo)));
     tr.append(td);
     tbody.replaceChildren(tr);
     if (tbody.id === "lista-pacotes") $("#escolha").replaceChildren(el("p", "Os pacotes não carregaram; a chave só pode ser gerada depois de carregá-los.", "apoio vazio"));

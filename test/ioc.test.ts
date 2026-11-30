@@ -64,7 +64,7 @@ const ferr = async (DB: D1Database, nome: string, args: Record<string, unknown>,
   return { erro: !!r?.isError, texto: r?.content[0].text ?? "", j: r && !r.isError ? JSON.parse(r.content[0].text) : null };
 };
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 describe("coleta dos indicadores", () => {
   it("normaliza os quatro formatos: tipo, valor, família, confiança desconhecida vazia, validade e referência", async () => {
@@ -354,6 +354,8 @@ describe("Spamhaus DROP (redes)", () => {
     expect(cdb.conteudo.split("\n")).toContain("203.0.113.0/24:spamhaus-drop");
     expect((await ferr(DB, "exportar_lista", { tipo: "rede", formato: "csv", limite: 1 })).j.conteudo).toContain('"rede","spamhaus-drop"');
     // /v1
+    vi.useFakeTimers({ toFake: ["Date"] }); // /v1 lê o relógio: os dados de teste são de 25/11/2026 e expiram
+    vi.setSystemTime(T);
     await DB.prepare("INSERT INTO chaves (id, nome, token_hash, pacotes) VALUES ('c1', 'ness.OS', ?, '[]')").bind(await hashToken("nesskb_os")).run();
     const r = await v1(new Request("https://x/v1/listas/rede", { headers: { authorization: "Bearer nesskb_os" } }), { DB, AI: {} as Ai }, "/v1/listas/rede");
     expect(r.status).toBe(200);
