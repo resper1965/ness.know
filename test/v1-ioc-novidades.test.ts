@@ -1,10 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { hashToken } from "../src/mcp";
 import { MAX_IOC_LOTE, v1 } from "../src/v1";
 import { migracoes } from "./escopo.test";
 import { bancoTeste } from "./sqlite";
 
 const T = new Date("2026-11-26T12:00:00.000Z");
+afterEach(() => vi.useRealTimers());
 const iso = (h: number) => new Date(T.getTime() + h * 3_600_000).toISOString();
 
 async function ambiente() {
@@ -26,6 +27,8 @@ const pedir = (env: Awaited<ReturnType<typeof ambiente>>, caminho: string, init:
 
 describe("/v1/ioc", () => {
   it("consulta em lote: uma resposta por indicador, sem veredito, e exige chave", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] }); // /v1 lê o relógio: os dados de teste expiram
+    vi.setSystemTime(T);
     const env = await ambiente();
     const corpo = JSON.stringify({ valores: ["203.0.113.9", "198.51.100.1", "não é indicador"] });
     expect((await pedir(env, "/v1/ioc", { method: "POST", body: corpo }, false)).status).toBe(401);
