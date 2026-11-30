@@ -1,5 +1,5 @@
 // ness.know — admin. Todo texto vindo do servidor entra por textContent.
-import { mensagemPronta } from "./mensagem.js";
+import { mensagemEnvio, mensagemPronta } from "./mensagem.js";
 import { resumoDoPadrao } from "./padrao.js";
 const $ = (s) => document.querySelector(s);
 const el = (tag, txt, cls) => {
@@ -117,7 +117,7 @@ document.addEventListener("click", async (e) => {
     await navigator.clipboard.writeText(document.getElementById(b.dataset.copiar).textContent);
     b.textContent = "Copiado";
     b.classList.add("feito");
-    if (b.dataset.copiar === "token-novo") segredoPendente = false;
+    if (["token-novo", "token-envio", "msg-envio"].includes(b.dataset.copiar)) segredoPendente = false;
   } catch {
     b.textContent = "Selecione e copie";
   }
@@ -126,9 +126,10 @@ document.addEventListener("click", async (e) => {
     b.classList.remove("feito");
   }, 1800);
 });
-function codigo(id, texto) {
+function codigo(id, texto, quebra = false) {
   const d = el("div", null, "codigo");
   const pre = el("pre", texto);
+  if (quebra) pre.className = "quebra"; // mensagem em prosa: quebra a linha em vez de rolar de lado
   pre.id = id;
   const b = botao("Copiar", "secundario copiar");
   b.dataset.copiar = id;
@@ -774,7 +775,7 @@ $("#form-pessoa").addEventListener("submit", (e) => {
   salvarRegra(e.currentTarget, `/api/acesso/pessoa/${encodeURIComponent(email)}`, { pacotes: marcados($("#escolha-pessoa")) }, $("#erro-pessoa"));
 });
 
-/* ---------- Envio por empresa (chaves de envio) ---------- */
+/* ---------- Chaves de envio (a empresa sobe o próprio conteúdo) ---------- */
 let chavesEnvio = [];
 /** Só pacote com cota entra: quem sobe o próprio conteúdo precisa de limite. */
 function opcoesEnvio() {
@@ -849,8 +850,10 @@ $("#form-envio").addEventListener("submit", async (e) => {
     caixa.append(
       el("strong", `Chave de envio de ${nome} criada. Copie agora: ela não aparece de novo.`),
       codigo("token-envio", r.token),
-      el("p", `Entregue à empresa, por um canal seguro, esta chave e o endereço ${location.origin}/enviar. Ela vence em 1 ano.`, "apoio"),
+      el("p", "Mensagem pronta para a empresa, com o endereço, o passo a passo e a chave. Envie por um canal seguro.", "apoio"),
+      codigo("msg-envio", mensagemEnvio({ empresa: nome, pacote: nomes[pacote] ?? pacote, endereco: `${location.origin}/enviar`, token: r.token, validade: "1 ano" }), true),
     );
+    segredoPendente = true;
     $("#envio-saida").replaceChildren(caixa);
     $("#envio-status").textContent = `Chave de envio de ${nome} criada. O token está no topo da página e não aparece de novo.`;
     $("#envio-nome").value = "";

@@ -86,6 +86,11 @@
     .painel[hidden] { display: none; }
     #copiar-mensagem[hidden], #cancelar-padrao[hidden] { display: none; }
     .lead { color: var(--ink-3); margin: 0 0 24px; max-width: 72ch; }
+    .como { margin: -12px 0 24px; max-width: 72ch; }
+    .como summary { cursor: pointer; width: max-content; color: var(--accent-text); font-weight: 500; }
+    .como ol { margin: 8px 0 0; padding-left: 20px; color: var(--ink-2); }
+    .como li + li { margin-top: 4px; }
+    .como .apoio { margin: 12px 0 0; }
     h2 { margin: 0; font: 600 17px/1.2 var(--font-head); letter-spacing: -.01em; }
     p { margin: 0 0 12px; }
     .apoio { color: var(--ink-3); font-size: 12px; }
@@ -194,6 +199,7 @@
     /* Código copiável */
     .codigo { display: flex; border: 1px solid var(--line); background: var(--paper); }
     .codigo pre { flex: 1; min-width: 0; margin: 0; padding: 12px 14px; overflow-x: auto; white-space: pre; font: 400 12px/1.65 var(--font-mono); color: var(--ink-2); scrollbar-width: thin; }
+    .codigo pre.quebra { white-space: pre-wrap; overflow-wrap: anywhere; }
     .codigo .copiar { flex: none; height: auto; border: 0; border-left: 1px solid var(--line); padding: 0 14px; }
     .codigo .copiar.feito { color: var(--ok); }
 
@@ -293,7 +299,7 @@
         <span class="grupo" role="presentation" aria-hidden="true">Conteúdo</span>
         <button role="tab" id="tab-pacotes" aria-controls="pacotes" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-pacotes"/></svg>Pacotes<span class="cont" id="n-pacotes"></span></button>
         <button role="tab" id="tab-fontes" aria-controls="fontes" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-banco"/></svg>Fontes<span class="cont" id="n-fontes"></span></button>
-        <button role="tab" id="tab-envio" aria-controls="envio" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-envio"/></svg>Envio por empresa</button>
+        <button role="tab" id="tab-envio" aria-controls="envio" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-envio"/></svg>Chaves de envio</button>
         <span class="grupo" role="presentation" aria-hidden="true">Acesso</span>
         <button role="tab" id="tab-chaves" aria-controls="chaves" aria-selected="true"><svg class="i"><use href="#i-chave"/></svg>Chaves<span class="cont" id="n-chaves"></span></button>
         <button role="tab" id="tab-acesso" aria-controls="acesso" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-usuario"/></svg>Acesso por pessoa</button>
@@ -313,7 +319,8 @@
         <header class="banda"><h1>Chaves de API</h1></header>
         <div class="conteudo">
           <div class="alerta" role="alert"></div>
-          <p class="lead">Cada agente recebe a sua chave e só enxerga os pacotes marcados nela. Para mudar os pacotes de uma chave, revogue e gere outra.</p>
+          <p class="lead">Dá a um agente de IA (Claude Code, Cursor, ness.work…) acesso só de leitura aos pacotes que você marcar. Cada agente tem a sua chave.</p>
+          <details class="como"><summary>Como usar</summary><ol><li>Dê um nome ao agente e marque os pacotes dele. Se quiser, restrinja a algumas normas do pacote.</li><li>Clique em Gerar chave e copie a chave na hora: ela não aparece de novo.</li><li>Na aba Conectar um agente, siga a receita do agente que vai usar.</li><li>Para mudar os pacotes de uma chave, revogue e gere outra. Abra uma linha da lista para ver o que ela libera e quem a criou.</li></ol></details>
           <p class="oculto" id="nova-status" role="status"></p>
           <div id="nova-saida"></div>
           <div class="duas">
@@ -357,7 +364,8 @@
         <header class="banda"><h1>Acesso por pessoa</h1></header>
         <div class="conteudo">
           <div class="alerta" role="alert"></div>
-          <p class="lead">Quem se conecta pelo OAuth (ness.work) recebe uma chave pessoal, e o que ela enxerga vem destas regras: o padrão vale para todos e a regra da pessoa soma a ele. Mudou a regra, mudou o acesso na próxima chamada, sem emitir chave de novo. Sem nenhuma regra, a pessoa não vê nada.</p>
+          <p class="lead">Define o que cada colaborador vê ao entrar no ness.work com a própria conta, sem criar chave para ele.</p>
+          <details class="como"><summary>Como usar</summary><ol><li>Em Padrão para todos, marque os pacotes que qualquer colaborador pode ver.</li><li>Para uma exceção, informe o e-mail da pessoa e marque os pacotes dela: a regra soma ao padrão.</li><li>A mudança vale na próxima pergunta da pessoa, sem emitir chave de novo.</li><li>Sem nenhuma regra, a pessoa não vê nada.</li></ol></details>
           <div class="duas">
             <form id="form-padrao" class="folha" novalidate>
               <div class="topo"><h2>Padrão para todos</h2></div>
@@ -392,10 +400,11 @@
       </section>
 
       <section class="painel" id="envio" role="tabpanel" aria-labelledby="tab-envio" hidden>
-        <header class="banda"><h1>Envio por empresa</h1></header>
+        <header class="banda"><h1>Chaves de envio</h1></header>
         <div class="conteudo">
           <div class="alerta" role="alert"></div>
-          <p class="lead">A empresa sobe o próprio conteúdo no pacote dela com uma chave de envio, que é diferente da chave do MCP (essa só lê). A chave vale para um pacote só e vence em 1 ano. Antes, defina a cota de documentos do pacote, na aba Pacotes.</p>
+          <p class="lead">Deixa uma empresa cliente subir o próprio conteúdo, só no pacote dela. Quem envia não entra neste painel: recebe uma chave e usa a página <code>/enviar</code>.</p>
+          <details class="como"><summary>Como usar</summary><ol><li>Na aba Pacotes, defina a cota de documentos do pacote da empresa. Sem cota, o pacote não aparece aqui.</li><li>Informe o nome da empresa e escolha o pacote dela. A chave vale para um pacote só e vence em 1 ano.</li><li>Clique em Gerar chave de envio e copie a mensagem pronta: ela traz o endereço, o passo a passo e a chave, que não aparece de novo. Mande à empresa por um canal seguro.</li><li>A empresa abre <code>/enviar</code>, cola a chave, escolhe os arquivos e envia. Não há o que escolher lá: o destino é o pacote da chave.</li><li>Acompanhe o uso na lista. Se a chave vazar, revogue e gere outra. Esta chave só envia; a chave do MCP, da aba Chaves, só lê.</li></ol></details>
           <p class="oculto" id="envio-status" role="status"></p>
           <div id="envio-saida"></div>
           <div class="duas">
@@ -429,7 +438,8 @@
         <header class="banda"><h1>Pacotes</h1></header>
         <div class="conteudo">
           <div class="alerta" role="alert"></div>
-          <p class="lead">Conjuntos de normas, leis e frameworks. Abra um pacote para ver os documentos e a situação de cada um.</p>
+          <p class="lead">É o que a base de conhecimento contém: cada pacote reúne normas, leis ou frameworks (por exemplo, ISO 27001). As chaves e as regras de acesso escolhem entre eles o que cada agente ou pessoa vê.</p>
+          <details class="como"><summary>Como usar</summary><ol><li>Carregue um pacote com o comando que está no fim desta página.</li><li>Abra um pacote para ver os documentos e a situação de cada um (pronto, processando ou com erro).</li><li>Se a empresa for enviar conteúdo próprio, defina a cota de documentos do pacote.</li></ol></details>
           <div class="pilha">
             <div class="folha">
               <table>
@@ -452,7 +462,8 @@
         <header class="banda"><h1>Fontes</h1></header>
         <div class="conteudo">
           <div class="alerta" role="alert"></div>
-          <p class="lead">Fontes externas que o agente consulta por ferramenta: vulnerabilidades, ameaças, documentação oficial, status e referências técnicas. Só leitura: mostra o estado de cada uma e a licença de uso.</p>
+          <p class="lead">Mostra de onde vêm as informações externas (vulnerabilidades, ameaças, documentação oficial) e se cada fonte está em dia. É só leitura: ajuda a saber quando confiar na resposta do agente e qual licença vale.</p>
+          <details class="como"><summary>Como usar</summary><ol><li>Procure fontes marcadas como Com erro ou Desatualizada: a resposta do agente sobre elas pode estar defasada.</li><li>Leia a licença antes de reutilizar o dado fora do ness.know.</li><li>Esta tela não corrige uma fonte parada: quem mantém o ness.know ajusta o catálogo.</li></ol></details>
           <div class="pilha">
             <div class="folha">
               <table>
@@ -468,7 +479,8 @@
         <header class="banda"><h1>Conectar um agente</h1></header>
         <div class="conteudo">
           <div class="alerta" role="alert"></div>
-          <p class="lead">O agente consulta a base pelo protocolo MCP, só para leitura. Para normas e frameworks: <code>listar_pacotes</code>, <code>buscar_conhecimento</code>, <code>obter_skill</code>, <code>correlacionar</code>, <code>cobertura</code> e <code>detalhar_controle</code> (as três últimas exigem o pacote de correspondência entre frameworks). As ferramentas de vulnerabilidades, indicadores, detecção e documentação oficial estão listadas na <a href="/docs#consultar">documentação</a>.</p>
+          <p class="lead">Mostra como ligar cada agente ao ness.know, com a chave já preenchida na receita. O agente só lê a base.</p>
+          <details class="como"><summary>Como usar</summary><ol><li>Gere uma chave na aba Chaves.</li><li>Escolha o agente que vai usar (Claude Code, Cursor, VS Code, Claude Desktop…).</li><li>Copie o comando ou a configuração e aplique no agente.</li><li>Faça uma pergunta sobre a base para conferir; a resposta deve citar documento, versão e seção.</li></ol><p class="apoio">Ferramentas para normas e frameworks: <code>listar_pacotes</code>, <code>buscar_conhecimento</code>, <code>obter_skill</code>, <code>correlacionar</code>, <code>cobertura</code> e <code>detalhar_controle</code> (as três últimas exigem o pacote de correspondência entre frameworks). As ferramentas de vulnerabilidades, indicadores, detecção e documentação oficial estão listadas na <a href="/docs#consultar">documentação</a>.</p></details>
           <div class="pilha">
             <div class="folha">
               <div class="faixa-chave" id="estado-chave"></div>
@@ -499,7 +511,8 @@
         <header class="banda"><h1>Testar a busca</h1></header>
         <div class="conteudo">
           <div class="alerta" role="alert"></div>
-          <p class="lead">Pergunte como um agente perguntaria e veja os trechos que ele receberia, na ordem em que receberia.</p>
+          <p class="lead">Mostra o que o agente receberia para uma pergunta, antes de você liberar uma chave. Serve para conferir se a base responde bem e com a fonte certa.</p>
+          <details class="como"><summary>Como usar</summary><ol><li>Escreva a pergunta como o agente a escreveria.</li><li>Escolha a busca: por palavras, por significado ou combinada (a mais completa).</li><li>Marque pacotes para limitar a busca a eles.</li><li>Leia os trechos e a fonte de cada um. Resposta fraca costuma indicar documento que falta no pacote.</li></ol></details>
           <div class="folha">
             <form id="teste" class="corpo">
               <div class="busca">
