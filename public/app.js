@@ -52,7 +52,12 @@ function quando(s) {
 }
 
 /* ---------- API ---------- */
-class SemAcesso extends Error {}
+class SemAcesso extends Error {
+  constructor(status) {
+    super("sem acesso");
+    this.status = status;
+  }
+}
 async function api(caminho, opcoes = {}) {
   let r;
   try {
@@ -60,13 +65,18 @@ async function api(caminho, opcoes = {}) {
   } catch {
     throw new Error("Sem conexão com o ness.know. Confira a internet e tente de novo.");
   }
-  if (r.status === 401 || r.status === 403 || r.redirected || r.type === "opaqueredirect") throw new SemAcesso();
+  if (r.status === 401 || r.status === 403 || r.redirected || r.type === "opaqueredirect") throw new SemAcesso(r.status);
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw Object.assign(new Error(j.erro ? `${j.erro[0].toUpperCase()}${j.erro.slice(1)}.` : `O servidor respondeu ${r.status}. Tente de novo em instantes.`), { dados: j, codigo: [r.status, r.headers.get("cf-ray")].filter(Boolean).join(" · ") });
   return j;
 }
 function falhou(err, destino) {
-  if (err instanceof SemAcesso) return document.body.classList.add("fora");
+  if (err instanceof SemAcesso) {
+    const negado = err.status === 403; // 403: a sessão vale, mas o e-mail não está na lista; 401 e redirecionamento: sessão vencida
+    $("#portao-titulo").textContent = negado ? "Este e-mail não tem acesso" : "Sua sessão expirou";
+    $("#portao-texto").textContent = negado ? "O ness.know só abre para quem está na lista de administradores. Peça a inclusão a quem administra e depois tente de novo." : "Entre de novo com o e-mail corporativo. Se o acesso continuar recusado, este e-mail não está na lista de administradores; peça a inclusão ao responsável.";
+    return document.body.classList.add("fora");
+  }
   if (destino) {
     destino.textContent = err.message;
     destino.hidden = false;
@@ -107,6 +117,7 @@ document.addEventListener("click", async (e) => {
     await navigator.clipboard.writeText(document.getElementById(b.dataset.copiar).textContent);
     b.textContent = "Copiado";
     b.classList.add("feito");
+    if (b.dataset.copiar === "token-novo") segredoPendente = false;
   } catch {
     b.textContent = "Selecione e copie";
   }
@@ -129,6 +140,10 @@ function codigo(id, texto) {
 let pacotes = [];
 let nomes = {};
 let chaveAtual = null;
+let segredoPendente = false; // chave recém-criada que ainda não foi copiada
+addEventListener("beforeunload", (e) => {
+  if (segredoPendente) e.preventDefault(); // a chave não aparece de novo
+});
 let clienteAtual = "claude-code";
 let verRevogadas = false;
 const filtro = new Set();
@@ -560,11 +575,12 @@ $("#nova").addEventListener("submit", async (e) => {
     const caixa = el("div", null, "callout");
     caixa.append(el("strong", `Chave de ${nome} criada. Copie agora: ela não aparece de novo.`), codigo("token-novo", r.token), botao("Ver como conectar com esta chave", "texto", () => abrir("conectar", true)));
     $("#nova-saida").replaceChildren(caixa);
+    segredoPendente = true;
     $("#nova-status").textContent = `Chave de ${nome} criada. O token está no topo da página e não aparece de novo.`; // o token em si fica fora da região "live"
     $("#nome").value = "";
     await carregarChaves();
     caixa.scrollIntoView({ block: "center", behavior: "smooth" });
-    caixa.querySelector("button")?.focus();
+    caixa.querySelector(".copiar")?.focus();
   } catch (err) {
     falhou(err, erro);
   } finally {
