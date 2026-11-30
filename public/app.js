@@ -398,36 +398,78 @@ function desenharChaves() {
   ver.textContent = verRevogadas ? "Esconder revogadas" : `Mostrar ${plural(revogadas, "revogada", "revogadas")}`;
   const visiveis = verRevogadas ? chaves : ativas;
   $("#lista-chaves").replaceChildren(
-    ...(visiveis.length
-      ? visiveis.map((c) => {
-          const tr = el("tr");
-          if (!c.ativo) tr.className = "inativa";
-          const criada = dataDe(c.criado_em);
-          const nome = [el("span", c.nome, "nome"), el("span", `${c.ativo ? "Criada" : "Revogada; criada"} em ${criada ? fmtData.format(criada) : "—"}`, "sub")];
-          const exp = c.ativo ? dataDe(c.expira_em) : null;
-          if (exp) {
-            const dias = Math.ceil((exp - Date.now()) / 86_400_000);
-            nome.push(el("span", dias <= 0 ? `Vencida em ${fmtData.format(exp)}` : `Vence em ${fmtData.format(exp)}${dias <= 14 ? ` (${plural(dias, "dia", "dias")})` : ""}`, dias <= 14 ? "sub vencendo" : "sub"));
-          }
-          const restricoes = lerObjeto(c.documentos);
-          if (c.origem === "oauth") nome.push(el("span", `OAuth · ${c.pessoa}`, "sub"));
-          const lista = (c.origem === "oauth" ? [] : lerLista(c.pacotes)).map((s) => {
-            const d = el("div", null, "escopo");
-            d.append(el("span", nomes[s] ?? s));
-            const total = pacotes.find((p) => p.slug === s)?.titulos.length;
-            const so = restricoes[s];
-            d.append(el("span", so ? `${so.length}${total ? ` de ${total}` : ""} normas: ${so.join(", ")}` : "pacote inteiro", "sub"));
-            return d;
-          });
-          if (c.origem === "oauth") lista.push(el("span", "Pelas regras de Acesso por pessoa", "sub"));
-          const uso = c.usado_em ? el("span", quando(c.usado_em)) : el("span", "nunca", "apoio");
-          if (c.usado_em) uso.title = fmtHora.format(dataDe(c.usado_em));
-          const acao = celula(c.ativo ? botao("Revogar", "secundario pequeno", (e) => confirmarRevogacao(c, e.currentTarget.parentElement)) : null, "acao");
-          tr.append(celula(nome), celula(lista), celula([uso, el("span", `${c.chamadas_30d ?? 0} chamadas em 30 dias`, "sub")], "esconde-estreito"), acao);
-          return tr;
-        })
-      : [vazio(4, "Nenhuma chave ativa", "Gere a primeira ao lado para conectar um agente.")]),
+    ...(visiveis.length ? visiveis.flatMap(linhaChave) : [vazio(3, "Nenhuma chave ativa", "Gere a primeira ao lado para conectar um agente.")]),
   );
+}
+const chavesAbertas = new Set();
+const linhaDetalhe = (rotulo, valor) => {
+  const d = el("div", null, "kv");
+  d.append(el("span", rotulo, "sub"), valor instanceof Node ? valor : el("span", valor));
+  return d;
+};
+/** Linha fechada: quem é, o resumo do que recebeu e o último uso. Aberta: o que está destinado, quem criou e a revogação. */
+function linhaChave(c) {
+  const tr = el("tr");
+  if (!c.ativo) tr.className = "inativa";
+  const detalhe = el("tr", null, "detalhe");
+  detalhe.id = `detalhe-chave-${c.id}`;
+  const aberta = chavesAbertas.has(c.id);
+  detalhe.hidden = !aberta;
+
+  const abre = botao(null, "abre");
+  abre.setAttribute("aria-expanded", String(aberta));
+  abre.setAttribute("aria-controls", detalhe.id);
+  abre.innerHTML = '<svg class="i" aria-hidden="true"><use href="#i-seta"/></svg>';
+  abre.append(c.nome);
+  abre.addEventListener("click", () => {
+    const abrir = detalhe.hidden;
+    detalhe.hidden = !abrir;
+    abre.setAttribute("aria-expanded", String(abrir));
+    chavesAbertas[abrir ? "add" : "delete"](c.id);
+  });
+
+  const exp = c.ativo ? dataDe(c.expira_em) : null;
+  const dias = exp ? Math.ceil((exp - Date.now()) / 86_400_000) : null;
+  const nome = [abre];
+  if (!c.ativo) nome.push(el("span", "Revogada", "sub"));
+  else if (dias != null && dias <= 14) nome.push(el("span", dias <= 0 ? `Vencida em ${fmtData.format(exp)}` : `Vence em ${plural(dias, "dia", "dias")}`, "sub vencendo"));
+
+  const restricoes = lerObjeto(c.documentos);
+  const oauth = c.origem === "oauth";
+  const slugs = oauth ? [] : lerLista(c.pacotes);
+  const restritos = slugs.filter((x) => restricoes[x]).length;
+  const resumo = oauth ? "Pelas regras de Acesso por pessoa" : `${plural(slugs.length, "pacote", "pacotes")}${restritos ? ` · ${restritos} com normas escolhidas` : ""}`;
+
+  const uso = c.usado_em ? el("span", quando(c.usado_em)) : el("span", "nunca", "apoio");
+  if (c.usado_em) uso.title = fmtHora.format(dataDe(c.usado_em));
+  tr.append(celula(nome), celula(resumo), celula(uso, "esconde-estreito"));
+
+  const escopo = oauth
+    ? el("span", `Vale pelas regras de Acesso por pessoa${c.pessoa ? ` (${c.pessoa})` : ""}.`)
+    : el("div");
+  for (const x of slugs) {
+    const d = el("div", null, "escopo");
+    d.append(el("span", nomes[x] ?? x));
+    const total = pacotes.find((p) => p.slug === x)?.titulos.length;
+    const so = restricoes[x];
+    d.append(el("span", so ? `${so.length}${total ? ` de ${total}` : ""} normas: ${so.join(", ")}` : "pacote inteiro", "sub"));
+    escopo.append(d);
+  }
+  const criada = dataDe(c.criado_em);
+  const corpo = el("div", null, "detalhe-chave");
+  corpo.append(linhaDetalhe("Destinada a", escopo), linhaDetalhe("Criada", `${criada ? fmtData.format(criada) : "—"}${c.criado_por ? ` por ${c.criado_por}` : ""}`));
+  corpo.append(linhaDetalhe(c.ativo ? "Validade" : "Situação", !c.ativo ? "Revogada: não acessa mais nada." : exp ? `${dias <= 0 ? "Venceu" : "Vence"} em ${fmtData.format(exp)}` : "Sem validade"));
+  corpo.append(linhaDetalhe("Último uso", c.usado_em ? fmtHora.format(dataDe(c.usado_em)) : "nunca"), linhaDetalhe("Chamadas", `${plural(c.chamadas_30d ?? 0, "chamada", "chamadas")} em 30 dias`));
+  if (c.ativo) {
+    const acao = el("div", null, "acao-chave");
+    acao.append(botao("Revogar chave", "secundario pequeno", (e) => confirmarRevogacao(c, e.currentTarget.parentElement)));
+    corpo.append(acao);
+  }
+  const td = el("td");
+  td.colSpan = 3;
+  td.append(corpo);
+  detalhe.append(td);
+  return [tr, detalhe];
 }
 $("#ver-revogadas").addEventListener("click", () => ((verRevogadas = !verRevogadas), desenharChaves()));
 
@@ -840,7 +882,7 @@ async function comRetentativa(carregar, tbody, colunas, titulo) {
   }
 }
 (async () => {
-  $("#lista-chaves").replaceChildren(...esqueleto(4));
+  $("#lista-chaves").replaceChildren(...esqueleto(3));
   try {
     $("#eu").textContent = (await api("/api/eu")).email;
   } catch (err) {
@@ -848,7 +890,7 @@ async function comRetentativa(carregar, tbody, colunas, titulo) {
   }
   await comRetentativa(carregarPacotes, $("#lista-pacotes"), 4, "Não foi possível carregar os pacotes. ");
   await comRetentativa(carregarFontes, $("#lista-fontes"), 5, "Não foi possível carregar as fontes. ");
-  await comRetentativa(carregarChaves, $("#lista-chaves"), 4, "Não foi possível carregar as chaves. ");
+  await comRetentativa(carregarChaves, $("#lista-chaves"), 3, "Não foi possível carregar as chaves. ");
   await comRetentativa(carregarAcesso, $("#lista-pessoas"), 3, "Não foi possível carregar as regras de acesso. ");
   await comRetentativa(carregarEnvio, $("#lista-envio"), 3, "Não foi possível carregar as chaves de envio. ");
 })();

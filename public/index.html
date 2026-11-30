@@ -167,6 +167,9 @@
     .abre .i { width: 14px; height: 14px; color: var(--ink-4); transition: transform var(--rapido) var(--ease); }
     .abre[aria-expanded=true] .i { transform: rotate(90deg); color: var(--accent); }
     tr.detalhe > td { padding: 0 16px 16px 40px; background: var(--surface); }
+    .detalhe-chave { display: grid; gap: 10px; padding-top: 4px; }
+    .kv { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; align-items: baseline; }
+    .acao-chave { padding-top: 6px; }
     .gestao { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
     .gestao input { width: 150px; }
     .gestao .apoio { flex-basis: 100%; margin: 0; }
@@ -251,6 +254,7 @@
       .esconde-estreito { display: none; }
       th, td { padding-left: 12px; padding-right: 12px; }
       tr.detalhe > td { padding: 0 8px 12px; }
+      .kv { grid-template-columns: minmax(0, 1fr); gap: 2px; }
       .ficha { grid-template-columns: 1fr; gap: 2px; }
       .ficha dd { margin-bottom: 12px; }
       .busca { grid-template-columns: 1fr; }
@@ -341,7 +345,7 @@
             <div class="folha">
               <div class="topo"><h2>Chaves emitidas</h2><button type="button" class="texto" id="ver-revogadas" hidden></button></div>
               <table>
-                <thead><tr><th>Agente</th><th>Pacotes</th><th class="esconde-estreito">Último uso</th><th><span class="oculto">Ações</span></th></tr></thead>
+                <thead><tr><th>Agente</th><th>Destino</th><th class="esconde-estreito">Último uso</th></tr></thead>
                 <tbody id="lista-chaves"></tbody>
               </table>
             </div>
