@@ -66,6 +66,8 @@
     .banda-marca { height: var(--shell-h); flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; border-bottom: 1px solid var(--line); }
     nav[role=tablist] { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 16px 0; overflow-y: auto; }
     nav[role=tablist] button { display: flex; align-items: center; gap: 12px; height: 32px; padding: 0 20px; font-size: 13px; color: var(--ink-3); transition: color var(--rapido) var(--ease); }
+    nav[role=tablist] .grupo { padding: 16px 20px 6px; font: 500 10px/1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-4); }
+    nav[role=tablist] .grupo:first-child { padding-top: 0; }
     nav[role=tablist] button .i { opacity: .5; }
     nav[role=tablist] button:hover { color: var(--ink); }
     nav[role=tablist] button[aria-selected=true] { color: var(--ink); font-weight: 500; box-shadow: inset 2px 0 0 var(--accent); }
@@ -235,6 +237,7 @@
       .lateral-fixa { position: static; height: auto; }
       .banda-marca { height: 56px; padding: 0 16px; }
       .banda-marca .sair { display: inline-flex; }
+      nav[role=tablist] .grupo { display: none; }
       nav[role=tablist] { flex-direction: row; padding: 0 8px; overflow-x: auto; scrollbar-width: none; }
       nav[role=tablist] button { flex: none; height: 44px; padding: 0 12px; gap: 8px; }
       nav[role=tablist] button[aria-selected=true] { box-shadow: inset 0 -2px 0 var(--accent); }
@@ -263,14 +266,16 @@
     <symbol id="i-envio" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></symbol>
     <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/></symbol>
     <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-usuario" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
+    <symbol id="i-banco" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
     <symbol id="i-sair" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
     <symbol id="i-seta" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   </svg>
 
   <div class="portao" id="portao">
     <span class="marca">ness<span class="ponto">.</span>know</span>
-    <h1>Sua sessão expirou</h1>
-    <p>Entre de novo com o e-mail corporativo. Se o acesso continuar recusado, este e-mail não está na lista de administradores; peça a inclusão ao responsável.</p>
+    <h1 id="portao-titulo">Sua sessão expirou</h1>
+    <p id="portao-texto">Entre de novo com o e-mail corporativo. Se o acesso continuar recusado, este e-mail não está na lista de administradores; peça a inclusão ao responsável.</p>
     <div class="acoes"><button type="button" class="primario" id="entrar">Entrar de novo</button><a class="sair" href="/cdn-cgi/access/logout">Sair</a></div>
   </div>
 
@@ -281,17 +286,20 @@
         <a class="sair" href="/cdn-cgi/access/logout"><svg class="i"><use href="#i-sair"/></svg>Sair</a>
       </div>
       <nav role="tablist" aria-label="Seções" aria-orientation="vertical">
-        <button role="tab" id="tab-chaves" aria-controls="chaves" aria-selected="true"><svg class="i"><use href="#i-chave"/></svg>Chaves<span class="cont" id="n-chaves"></span></button>
-        <button role="tab" id="tab-acesso" aria-controls="acesso" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-chave"/></svg>Acesso por pessoa</button>
+        <span class="grupo" role="presentation" aria-hidden="true">Conteúdo</span>
         <button role="tab" id="tab-pacotes" aria-controls="pacotes" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-pacotes"/></svg>Pacotes<span class="cont" id="n-pacotes"></span></button>
-        <button role="tab" id="tab-fontes" aria-controls="fontes" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-busca"/></svg>Fontes<span class="cont" id="n-fontes"></span></button>
+        <button role="tab" id="tab-fontes" aria-controls="fontes" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-banco"/></svg>Fontes<span class="cont" id="n-fontes"></span></button>
         <button role="tab" id="tab-envio" aria-controls="envio" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-envio"/></svg>Envio por empresa</button>
+        <span class="grupo" role="presentation" aria-hidden="true">Acesso</span>
+        <button role="tab" id="tab-chaves" aria-controls="chaves" aria-selected="true"><svg class="i"><use href="#i-chave"/></svg>Chaves<span class="cont" id="n-chaves"></span></button>
+        <button role="tab" id="tab-acesso" aria-controls="acesso" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-usuario"/></svg>Acesso por pessoa</button>
+        <span class="grupo" role="presentation" aria-hidden="true">Usar</span>
         <button role="tab" id="tab-conectar" aria-controls="conectar" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-plug"/></svg>Conectar um agente</button>
         <button role="tab" id="tab-testar" aria-controls="testar" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-busca"/></svg>Testar a busca</button>
       </nav>
       <div class="conta">
         <span class="quem" id="eu"></span>
-        <button type="button" class="sair" id="tema" aria-pressed="false">Tema escuro</button>
+        <button type="button" class="sair" id="tema" role="switch" aria-checked="false">Tema escuro</button>
         <a class="sair" href="/cdn-cgi/access/logout"><svg class="i"><use href="#i-sair"/></svg>Sair</a>
       </div>
     </div></aside>
@@ -455,7 +463,8 @@
       <section class="painel" id="conectar" role="tabpanel" aria-labelledby="tab-conectar" hidden>
         <header class="banda"><h1>Conectar um agente</h1></header>
         <div class="conteudo">
-          <p class="lead">O agente consulta a base pelo protocolo MCP, só para leitura, com seis ferramentas: <code>listar_pacotes</code>, <code>buscar_conhecimento</code>, <code>obter_skill</code>, <code>correlacionar</code>, <code>cobertura</code> e <code>detalhar_controle</code> (as três últimas exigem o pacote de correspondência entre frameworks).</p>
+          <div class="alerta" role="alert"></div>
+          <p class="lead">O agente consulta a base pelo protocolo MCP, só para leitura. Para normas e frameworks: <code>listar_pacotes</code>, <code>buscar_conhecimento</code>, <code>obter_skill</code>, <code>correlacionar</code>, <code>cobertura</code> e <code>detalhar_controle</code> (as três últimas exigem o pacote de correspondência entre frameworks). As ferramentas de vulnerabilidades, indicadores, detecção e documentação oficial estão listadas na <a href="/docs#consultar">documentação</a>.</p>
           <div class="pilha">
             <div class="folha">
               <div class="faixa-chave" id="estado-chave"></div>
@@ -485,6 +494,7 @@
       <section class="painel" id="testar" role="tabpanel" aria-labelledby="tab-testar" hidden>
         <header class="banda"><h1>Testar a busca</h1></header>
         <div class="conteudo">
+          <div class="alerta" role="alert"></div>
           <p class="lead">Pergunte como um agente perguntaria e veja os trechos que ele receberia, na ordem em que receberia.</p>
           <div class="folha">
             <form id="teste" class="corpo">
@@ -509,7 +519,7 @@
   </div>
   <script>
     const tema = document.getElementById("tema"), raiz = document.documentElement;
-    const mostrar = () => { const e = raiz.dataset.theme === "dark"; tema.setAttribute("aria-pressed", e); tema.textContent = e ? "Tema claro" : "Tema escuro"; };
+    const mostrar = () => tema.setAttribute("aria-checked", raiz.dataset.theme === "dark");
     tema.addEventListener("click", () => { raiz.dataset.theme = raiz.dataset.theme === "dark" ? "light" : "dark"; try { localStorage.setItem("ness-tema", raiz.dataset.theme); } catch (e) {} mostrar(); });
     mostrar();
   </script>
