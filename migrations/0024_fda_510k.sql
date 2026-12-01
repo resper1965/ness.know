@@ -1,0 +1,4 @@
+-- Submissões 510(k) da FDA, ao vivo no openFDA (api.fda.gov/device/510k). Licença: openFDA é domínio público, dedicação CC0 1.0 (open.fda.gov/terms, lido em 01/12/2026);
+-- a atribuição é pedida, não exigida. Chave gratuita opcional (OPENFDA_API_KEY): sem ela, 1.000 consultas por dia por IP; com ela, 120.000.
+INSERT INTO fontes (id, nome, url, licenca, termos_url, atribuicao, exige_chave, modo, ordem, frequencia_min, ttl_horas) VALUES
+  ('fda-510k', 'FDA 510(k) (openFDA)', 'https://open.fda.gov/apis/device/510k/', 'Domínio público (CC0 1.0): uso comercial permitido, atribuição pedida; os dados não são validados e não servem para decisão de cuidado médico', 'https://open.fda.gov/terms/', 'Dados fornecidos pela U.S. Food and Drug Administration (open.fda.gov). Registro de submissão, não prova de segurança.', 0, 'ao_vivo', 69, 1440, 24);
