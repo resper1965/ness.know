@@ -7,6 +7,7 @@ import { carregarAttack, mitreTecnica, seloMitre } from "./mitre";
 import { carregarSkills, lerSkill, listarSkills } from "./skills-fabricante";
 import { internetEstado } from "./radar";
 import { ransomwareAtividade } from "./ransomware";
+import { fda510kConsultar } from "./fda510k";
 import { rfcConsultar } from "./rfc";
 import { statusProvedor } from "./status";
 import { atorAmeaca, carregarAtores, seloAtores } from "./atores";
@@ -371,6 +372,23 @@ export const FERRAMENTAS_FONTES = [
     annotations: { readOnlyHint: true },
   },
   {
+    name: "fda_510k_consultar",
+    description:
+      "Submissões 510(k) da FDA (ao vivo, openFDA, domínio público): quem pediu, produto, código do produto, classe, data e decisão. Busque pelo número K (K260224), fabricante, produto, código do produto (3 letras, ex.: DSB) ou data da decisão em diante. Devolve até 10, da mais recente. Uma decisão 'Substantially Equivalent' mostra equivalência a outro produto, não segurança nem ausência de vulnerabilidades; os dados do openFDA não são validados. Para cibersegurança de dispositivo médico, use também buscar_conhecimento no pacote regulatório da FDA.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        k_numero: { type: "string", description: "número do 510(k), K e 6 dígitos (ex.: K260224)" },
+        fabricante: { type: "string", description: "nome do solicitante (ex.: Philips)" },
+        produto: { type: "string", description: "nome do dispositivo (ex.: insulin pump)" },
+        codigo_produto: { type: "string", description: "código do produto, 3 caracteres (ex.: DSB)" },
+        desde: { type: "string", description: "decisões a partir desta data, AAAA-MM-DD" },
+        limite: { type: "integer", description: "quantos resultados (1 a 10; padrão 5)" },
+      },
+    },
+    annotations: { readOnlyHint: true },
+  },
+  {
     name: "rfc_consultar",
     description:
       "RFC do IETF pelo número (ao vivo, rfc-editor.org): título, status (Internet Standard, Proposed Standard...), resumo, quem o obsoletou ou atualizou, e erratas. Com `termo`, devolve até 3 trechos do texto oficial, sem modificação. Para roteamento e VPN: BGP-4 é o 4271, OSPFv2 o 2328, IPsec o 4301. Confira `obsoleta_por` e `atualizada_por` antes de afirmar o comportamento atual de um protocolo; cite o número do RFC e o link.",
@@ -496,6 +514,10 @@ export async function chamarFonte(env: EnvFontes, nome: string, args: Record<str
   }
   if (nome === "status_provedor") {
     const r = await statusProvedor(db, args, agora, fetch);
+    return "erro" in r ? erro(String(r.erro)) : json(r);
+  }
+  if (nome === "fda_510k_consultar") {
+    const r = await fda510kConsultar(env, args, agora, fetch);
     return "erro" in r ? erro(String(r.erro)) : json(r);
   }
   if (nome === "rfc_consultar") {

@@ -59,6 +59,7 @@ Na interface de administração, a aba **Fontes** lista cada fonte (marcada como
 | `ator_ameaca` | `consulta` (nome ou apelido, país de 2 letras ou setor) | Perfil de grupo de ameaça (MISP galaxy): apelidos, país atribuído, patrocinador suspeito, setores alvo, referências e ligação com o grupo do ATT&CK. Só metadados e links |
 | `yara_regra` | `consulta` (nome exato ou termo) | Regra YARA do signature-base: descrição, autor, nota, data, referência e link do arquivo. Só metadados e só regras sem licença própria |
 | `sigma_regra` | `consulta` (UUID, técnica ATT&CK, tática, produto, CVE ou termo) | Regra Sigma: título, nível, status, autor, produto, técnicas e link do arquivo no commit da base. Só metadados |
+| `fda_510k_consultar` | `k_numero?`, `fabricante?`, `produto?`, `codigo_produto?`, `desde?`, `limite?` | Submissões 510(k) da FDA, ao vivo no openFDA: produto, fabricante, decisão, data, classe, código do produto e link da FDA. Cache de 24 h. Ao menos um filtro |
 | `rfc_consultar` | `numero`, `termo?` | RFC do IETF ao vivo (rfc-editor.org): título, status, resumo, obsoletos e atualizações, erratas e, com `termo`, até 3 trechos literais do texto. Cache de 24 h |
 | `wazuh_regra` | `consulta` (id ou termo) | Regra do ruleset oficial do Wazuh: nível, descrição, arquivo, grupos, decoder, dependências, regras filhas, técnicas ATT&CK com nome e CVEs. Por termo: descrição, grupo, id MITRE ou CVE |
 | `wazuh_decoder` | `consulta` (nome ou termo) | Decoder do ruleset oficial: pai, filhos, programa, campos extraídos, arquivo e regras que o usam |
@@ -150,6 +151,10 @@ Skill é instrução que o agente executa com o acesso da pessoa. Por isso entra
   Revise o diff, abra o PR e faça o deploy.
 - **Atribuição:** toda resposta traz a atribuição à MITRE. Só o domínio Enterprise está na base (ICS e Mobile ficam de fora; um id desses responde que não consta).
 - **Ligação com as ameaças:** `ioc_consultar` liga a família de malware ao software do ATT&CK quando o nome ou apelido coincide (ex.: Emotet = S0367), sem afirmar mais que o nome.
+
+### FDA 510(k) (openFDA)
+
+Consulta ao vivo a `api.fda.gov/device/510k` (176.830 registros em 23/11/2026). **Licença:** o openFDA é domínio público, com dedicação CC0 1.0 (`open.fda.gov/terms`, lido em 01/12/2026); a atribuição é pedida, não exigida. Dado de terceiros que não seja público vem marcado pela FDA e não entra. **Cota:** com `OPENFDA_API_KEY` (chave gratuita, `wrangler secret put OPENFDA_API_KEY`), 240 consultas por minuto e 120 mil por dia; sem ela, 1.000 por dia por IP, o que não basta em produção. A chave vai só na consulta ao openFDA: não entra no cache nem em resposta. **Cuidado:** o openFDA avisa que os dados não são validados e não servem para decisão de cuidado médico; "Substantially Equivalent" mostra equivalência a outro produto, não segurança. A ferramenta nunca dá veredito. O foco da ness. é a cibersegurança de dispositivo médico: as orientações da FDA entram como pacote regulatório, não como código.
 
 ### RFCs do IETF (roteamento e VPN)
 
