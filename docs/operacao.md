@@ -79,6 +79,8 @@ Cada empresa tem um **pacote** e uma **chave** só dela. O filtro é aplicado no
 
 **Pacote da FDA (cibersegurança de dispositivo médico):** `node scripts/pacote-fda.mjs <pasta>` baixa das fontes oficiais (fda.gov, govinfo e eCFR) as duas orientações, a seção 524B e o 21 CFR 807 e 820, e escreve `pacote.json`, `instrucoes.md` e `documentos.json` na pasta, prontos para o `carregar-pacote.mjs`. Rodar de novo atualiza os textos do eCFR e confere nas páginas da FDA se as orientações ainda são as esperadas (avisa se houver versão mais nova). Para **substituir o que já está carregado pelos documentos mais recentes**, carregue com `--sincronizar`: documentos de mesmo título são substituídos e os que saíram do pacote (por exemplo, uma versão antiga ou um texto retirado por licença) são apagados. A ISO 13485, que a Parte 820 incorpora, não é baixada (direito autoral).
 
+**Pacote de desenvolvimento seguro (SSDLC):** `node scripts/pacote-desenvolvimento-seguro.mjs <pasta>` baixa do NIST o SSDF 1.1 (SP 800-218) e o perfil para IA generativa (SP 800-218A) e escreve `pacote.json`, `instrucoes.md` e `documentos.json`; depois, `node scripts/carregar-pacote.mjs <pasta> <url> --sincronizar`. O SSDF 1.2 é rascunho e OWASP SAMM e ASVS aguardam decisão sobre a licença: entram só como referências sem texto.
+
 
 Cada pacote é uma pasta com estes arquivos:
 

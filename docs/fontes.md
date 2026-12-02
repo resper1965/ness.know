@@ -156,6 +156,10 @@ Skill é instrução que o agente executa com o acesso da pessoa. Por isso entra
 
 Consulta ao vivo a `api.fda.gov/device/510k` (176.830 registros em 23/11/2026). **Licença:** o openFDA é domínio público, com dedicação CC0 1.0 (`open.fda.gov/terms`, lido em 01/12/2026); a atribuição é pedida, não exigida. Dado de terceiros que não seja público vem marcado pela FDA e não entra. **Cota:** com `OPENFDA_API_KEY` (chave gratuita, `wrangler secret put OPENFDA_API_KEY`), 240 consultas por minuto e 120 mil por dia; sem ela, 1.000 por dia por IP, o que não basta em produção. A chave vai só na consulta ao openFDA: não entra no cache nem em resposta. **Cuidado:** o openFDA avisa que os dados não são validados e não servem para decisão de cuidado médico; "Substantially Equivalent" mostra equivalência a outro produto, não segurança. A ferramenta nunca dá veredito. O foco da ness. é a cibersegurança de dispositivo médico: as orientações da FDA entram como pacote regulatório, não como código.
 
+### Pacote de desenvolvimento seguro (SSDLC)
+
+O pacote `desenvolvimento-seguro` é montado por `scripts/pacote-desenvolvimento-seguro.mjs` (ver docs/operacao.md). **Licença, lida em 02/12/2026:** o PDF do NIST SP 800-218 diz que a publicação "is not subject to copyright in the United States" e que a atribuição ao NIST é apreciada; o 800-218A é do mesmo órgão e do mesmo tipo (obra do governo federal dos EUA). O SSDF 1.2 (rascunho de 17/12/2025) fica de fora até virar final. OWASP SAMM e ASVS têm licença Creative Commons de compartilhamento pela mesma licença: **pendente de decisão do dono** sobre incluir o texto, porque a licença obriga a manter a mesma licença nas obras derivadas. ISO/IEC 27034 e IEC 81001-5-1 são normas pagas, só como verbete.
+
 ### Pacote da FDA (cibersegurança de dispositivo médico)
 
 O pacote `fda-ciberseguranca-dm` é montado por `scripts/pacote-fda.mjs` (ver docs/operacao.md) e entra pelo script de carga, não pelo catálogo de fontes. **Licenças, lidas em 01 e 02/12/2026:**

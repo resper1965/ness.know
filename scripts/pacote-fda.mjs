@@ -30,7 +30,7 @@ export function ecfrParaTexto(xml) {
   return decodificar(t).replace(/[ \t]+\n/g, "\n").replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim() + "\n";
 }
 
-async function baixar(url, { texto = false } = {}) {
+export async function baixar(url, { texto = false } = {}) {
   const r = await fetch(url, { headers: { "user-agent": UA, accept: "*/*" }, redirect: "follow", signal: AbortSignal.timeout(120_000) });
   if (!r.ok) throw new Error(`${url} respondeu ${r.status}`);
   const corpo = texto ? await r.text() : Buffer.from(await r.arrayBuffer());
