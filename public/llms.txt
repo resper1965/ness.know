@@ -2,6 +2,14 @@
 
 > Base de conhecimento da NESS: normas, leis e frameworks (ISO, ABNT, NIST, CIS, ITIL, regulação), servida por MCP para agentes e por uma API de envio para a empresa subir o próprio conteúdo. Português do Brasil.
 
+## Configuração rápida
+
+- Servidor: https://know.ness.com.br. MCP em /mcp; API em lote em /v1 (especificação em /openapi-v1.json).
+- Autenticação, igual nos dois: cabeçalho `Authorization: Bearer <chave>`. A chave `nesskb_…` é entregue pela NESS e fica em variável de ambiente ou cofre, nunca no código.
+- Teste da chave: `GET /v1/saude`. Consulta de CVE: `POST /v1/cve` com `{"cves":["CVE-2021-44228"]}` (o campo `cves` é uma lista).
+- Pelo MCP: `tools/call` com `params.arguments`. CVE: `cve_consultar` com `{"cves":[…]}` (lista, até 20 por chamada; a API em lote aceita até 500). Técnica MITRE: `mitre_tecnica` com `{"consulta":"T1059.001"}` (texto). Indicadores: `ioc_consultar` com `{"valores":[…]}` (lista). Normas: `buscar_conhecimento` com `{"consulta":"…"}`.
+- 401: chave errada, vencida ou revogada. 400: a mensagem diz qual campo faltou. Nunca envie nome de cliente, só o indicador.
+
 ## Consultar (MCP)
 
 - Endereço: https://know.ness.com.br/mcp (MCP Streamable HTTP, sem sessão; cada requisição é um JSON-RPC 2.0 por POST).

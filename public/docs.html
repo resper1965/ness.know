@@ -75,12 +75,48 @@
   <p class="apoio">A base de conhecimento da NESS: normas, leis e frameworks. Você consulta pelo MCP, com a chave de leitura, e envia o conteúdo da sua empresa pela API, com a chave de envio. Esta página não precisa de login.</p>
 
   <nav aria-label="Nesta página">
+    <a href="#rapido">Configuração rápida</a>
     <a href="#visao">Visão geral</a>
     <a href="#consultar">Consultar (MCP)</a>
     <a href="#enviar">Enviar conteúdo</a>
     <a href="#limites">Erros e limites</a>
     <a href="#agentes">Para agentes</a>
   </nav>
+
+  <h2 id="rapido">Configuração rápida</h2>
+  <p>O que uma plataforma ou um agente precisa para começar, sem ler o resto da página.</p>
+  <div class="tabela"><table>
+    <tbody>
+      <tr><th>Servidor</th><td><code>https://know.ness.com.br</code></td></tr>
+      <tr><th>MCP (agentes)</th><td><code>https://know.ness.com.br/mcp</code></td></tr>
+      <tr><th>API em lote (sistemas)</th><td><code>https://know.ness.com.br/v1</code>, especificação em <a href="/openapi-v1.json"><code>/openapi-v1.json</code></a></td></tr>
+      <tr><th>Autenticação</th><td>Cabeçalho <code>Authorization: Bearer &lt;chave&gt;</code>, o mesmo no MCP e na API. A chave <code>nesskb_…</code> é entregue pela NESS</td></tr>
+      <tr><th>Onde guardar a chave</th><td>Em variável de ambiente (por exemplo, <code>NESS_KNOW_TOKEN</code>) ou no cofre de segredos. Nunca no código, no Git ou em chat</td></tr>
+    </tbody>
+  </table></div>
+  <p>Um teste em cada caminho. O primeiro confere a chave; o segundo é uma consulta de verdade:</p>
+<pre><code>curl -s https://know.ness.com.br/v1/saude \
+  -H "Authorization: Bearer $NESS_KNOW_TOKEN"
+
+curl -s https://know.ness.com.br/v1/cve \
+  -H "Authorization: Bearer $NESS_KNOW_TOKEN" \
+  -H "content-type: application/json" \
+  -d '{"cves":["CVE-2021-44228"]}'</code></pre>
+  <p>Pelo MCP, cada ferramenta recebe os argumentos dela em <code>params.arguments</code>. Estes são os que mais se erram:</p>
+  <div class="tabela"><table>
+    <thead><tr><th>Consulta</th><th>Ferramenta (MCP)</th><th>Argumentos</th><th>Pela API</th></tr></thead>
+    <tbody>
+      <tr><td>CVE</td><td><code>cve_consultar</code></td><td><code>{"cves": ["CVE-2021-44228"]}</code>: o campo é <code>cves</code> e é uma <strong>lista</strong> (até 20 por chamada no MCP)</td><td><code>POST /v1/cve</code>, mesmo corpo (até 500)</td></tr>
+      <tr><td>Técnica MITRE ATT&amp;CK</td><td><code>mitre_tecnica</code></td><td><code>{"consulta": "T1059.001"}</code>: o campo é <code>consulta</code>, um texto</td><td>Só pelo MCP</td></tr>
+      <tr><td>Indicadores (IP, domínio, URL, hash)</td><td><code>ioc_consultar</code></td><td><code>{"valores": ["203.0.113.9"]}</code>: lista</td><td><code>POST /v1/ioc</code>, mesmo corpo</td></tr>
+      <tr><td>Normas e frameworks</td><td><code>buscar_conhecimento</code></td><td><code>{"consulta": "retenção de logs"}</code>, e opcional <code>limite</code> e <code>pacotes</code></td><td>Só pelo MCP</td></tr>
+    </tbody>
+  </table></div>
+<pre><code>curl -s https://know.ness.com.br/mcp \
+  -H "Authorization: Bearer $NESS_KNOW_TOKEN" \
+  -H "content-type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"mitre_tecnica","arguments":{"consulta":"T1059.001"}}}'</code></pre>
+  <p>Se voltar <code>401</code>, a chave está errada, vencida ou revogada. Se voltar <code>400</code>, a mensagem diz qual campo faltou (por exemplo, &quot;informe cves: lista de ids CVE&quot;). Não envie o nome de nenhum cliente: só o indicador ou o identificador público.</p>
 
   <h2 id="visao">Visão geral</h2>
   <p>São duas credenciais, de propósito separadas:</p>
