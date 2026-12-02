@@ -2,7 +2,8 @@
 import { apagarDocumento, buscarEm, type EnvConhecimento, revetorizar } from "./busca";
 import { enviarDocumento, novoTokenEnvio } from "./envio";
 import { listaDe } from "./escopo";
-import { estadoFontes } from "./fontes/ferramentas";
+import type { EnvFontes } from "./fontes/base";
+import { chamarFonte, estadoFontes, FERRAMENTAS_FONTES } from "./fontes/ferramentas";
 import { hashToken, novoToken, restricoesDe } from "./mcp";
 import { normasExistem, validarSkill } from "./skills";
 
@@ -81,13 +82,66 @@ async function regraDe(db: D1Database, b: Record<string, unknown>): Promise<Vali
   return r.ok ? { ok: true, v: { pacotes, documentos: r.v } } : r;
 }
 
-export async function admin(req: Request, env: EnvConhecimento, email: string, caminho: string): Promise<Response> {
+/** Ferramentas de fonte que a página "Consultar fontes" oferece, na ordem da tela. Só leitura, e só as de campos simples (texto, número ou sim/não). */
+export const CONSULTAVEIS: [string, string][] = [
+  ["fda_510k_consultar", "FDA 510(k)"],
+  ["rfc_consultar", "RFC do IETF"],
+  ["kev_buscar", "Vulnerabilidades exploradas (KEV)"],
+  ["mitre_tecnica", "Técnica MITRE ATT&CK"],
+  ["wazuh_regra", "Regra do Wazuh"],
+  ["wazuh_decoder", "Decoder do Wazuh"],
+  ["sigma_regra", "Regra Sigma"],
+  ["yara_regra", "Regra YARA"],
+  ["ator_ameaca", "Grupo de ameaça"],
+  ["buscar_doc_oficial", "Documentação oficial"],
+  ["status_provedor", "Status de provedor"],
+];
+type Campo = { nome: string; tipo: "string" | "integer" | "boolean"; descricao: string; obrigatorio: boolean };
+export function ferramentasConsultaveis(): { nome: string; rotulo: string; descricao: string; campos: Campo[] }[] {
+  const lista = [];
+  for (const [nome, rotulo] of CONSULTAVEIS) {
+    const f = FERRAMENTAS_FONTES.find((x) => x.name === nome) as { description: string; inputSchema: { properties?: Record<string, { type: string; description?: string }>; required?: string[] } } | undefined;
+    if (!f) continue;
+    const props = Object.entries(f.inputSchema.properties ?? {});
+    if (!props.length || props.some(([, p]) => !["string", "integer", "boolean"].includes(p.type))) continue;
+    lista.push({ nome, rotulo, descricao: f.description, campos: props.map(([n, p]) => ({ nome: n, tipo: p.type as Campo["tipo"], descricao: p.description ?? "", obrigatorio: !!f.inputSchema.required?.includes(n) })) });
+  }
+  return lista;
+}
+
+export async function admin(req: Request, env: EnvConhecimento & EnvFontes, email: string, caminho: string): Promise<Response> {
   const db = env.DB;
   const rota = `${req.method} ${caminho}`;
 
   if (rota === "GET /api/eu") return Response.json({ email });
   // Fontes externas (somente leitura): o mesmo estado da ferramenta saude_fontes.
   if (rota === "GET /api/fontes") return Response.json(await estadoFontes(db, new Date()));
+  if (rota === "GET /api/fontes/ferramentas") return Response.json(ferramentasConsultaveis());
+  // Consulta de uma fonte pela interface (a mesma resposta que o agente recebe). Só leitura; o log guarda a ferramenta, nunca o que foi digitado.
+  if (rota === "POST /api/fontes/consultar") {
+    const b = await corpo(req);
+    const nome = txt(b.ferramenta, 60);
+    const f = ferramentasConsultaveis().find((x) => x.nome === nome);
+    if (!f) return erro("ferramenta não disponível para consulta");
+    const dados = b.args && typeof b.args === "object" && !Array.isArray(b.args) ? (b.args as Record<string, unknown>) : {};
+    const args: Record<string, unknown> = {};
+    for (const c of f.campos) {
+      const v = dados[c.nome];
+      if (c.tipo === "string" && typeof v === "string" && v.trim()) args[c.nome] = v.trim().slice(0, 200);
+      else if (c.tipo === "integer" && v !== undefined && v !== "" && v !== null && Number.isFinite(Number(v))) args[c.nome] = Math.trunc(Number(v));
+      else if (c.tipo === "boolean" && v === true) args[c.nome] = true;
+    }
+    const r = await chamarFonte(env, nome, args);
+    await auditar(db, email, "fonte.consultar", nome);
+    if (!r) return erro("ferramenta não disponível para consulta");
+    const texto = r.content?.[0]?.text ?? "";
+    if (r.isError) return erro(texto || "a consulta falhou");
+    try {
+      return Response.json(JSON.parse(texto));
+    } catch {
+      return Response.json({ texto });
+    }
+  }
 
   // Chaves de API: o token aparece uma vez, na criação; no banco fica só o hash.
   if (rota === "GET /api/chaves") return Response.json((await db.prepare("SELECT id, nome, pacotes, documentos, ativo, criado_por, criado_em, usado_em, expira_em, pessoa, cliente_oauth, CASE WHEN pessoa IS NULL THEN 'agente' ELSE 'oauth' END AS origem, (SELECT coalesce(sum(chamadas), 0) FROM uso_chaves u WHERE u.chave_id = chaves.id AND u.dia >= date('now', '-30 days')) AS chamadas_30d FROM chaves ORDER BY ativo DESC, nome").all()).results);

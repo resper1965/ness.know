@@ -114,7 +114,13 @@
     input::placeholder { color: var(--ink-4); }
     input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
     select { appearance: none; padding-right: 28px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
-    .campo + .campo { margin-top: 20px; }
+    .campo + .campo, #fonte-campos .campo { margin-top: 20px; }
+    .campo .apoio { margin: 4px 0 0; }
+    #fonte-form .acoes { margin-top: 20px; }
+    #fonte-resultado { border-top: 1px solid var(--line); display: grid; gap: 12px; }
+    #fonte-resultado[hidden] { display: none; }
+    #fonte-resultado p { margin: 0; }
+    .campo.caixa label { display: flex; align-items: center; gap: 8px; }
     .escolha-topo { display: flex; justify-content: space-between; align-items: baseline; }
     .escolha { border: 1px solid var(--line); }
     .escolha label { display: grid; grid-template-columns: 16px 1fr; gap: 10px; align-items: start; margin: 0; padding: 10px 12px; font: 400 13px/1.4 var(--font-body); color: var(--ink); cursor: pointer; transition: background var(--rapido) var(--ease); }
@@ -281,6 +287,7 @@
     <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
     <symbol id="i-usuario" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></symbol>
     <symbol id="i-banco" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></symbol>
+    <symbol id="i-globo" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></symbol>
     <symbol id="i-sair" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
     <symbol id="i-seta" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
   </svg>
@@ -309,6 +316,7 @@
         <span class="grupo" role="presentation" aria-hidden="true">Usar</span>
         <button role="tab" id="tab-conectar" aria-controls="conectar" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-plug"/></svg>Conectar um agente</button>
         <button role="tab" id="tab-testar" aria-controls="testar" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-busca"/></svg>Testar a busca</button>
+        <button role="tab" id="tab-consultar-fontes" aria-controls="consultar-fontes" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-globo"/></svg>Consultar fontes</button>
       </nav>
       <div class="conta">
         <span class="quem" id="eu"></span>
@@ -537,6 +545,26 @@
               <div class="filtros" id="filtros" role="group" aria-label="Pacotes pesquisados"></div>
             </form>
             <div id="resultado" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+      <section class="painel" id="consultar-fontes" role="tabpanel" aria-labelledby="tab-consultar-fontes" hidden>
+        <header class="banda"><h1>Consultar fontes</h1></header>
+        <div class="conteudo">
+          <div class="alerta" role="alert"></div>
+          <p class="lead">Consulta uma fonte externa pela interface, com a mesma resposta que o agente recebe: com fonte, data e licença. Serve para conferir uma fonte antes de liberar uma chave, ou para ver um dado (por exemplo, um 510(k)) sem usar um agente.</p>
+          <details class="como"><summary>Como usar</summary><ol><li>Escolha a fonte (FDA 510(k), RFC, regras do Wazuh ou Sigma, grupos de ameaça…).</li><li>Preencha os campos e clique em Consultar. Os campos com asterisco são obrigatórios.</li><li>Leia a fonte e a data no topo do resultado: é o que o agente citaria.</li><li>Leia o aviso, se houver. Fonte fora do ar ou sem resultado não quer dizer que o dado não existe.</li><li>Use Copiar para guardar o resultado. O que você digita aqui não é gravado: só o nome da fonte consultada entra no registro de auditoria.</li></ol></details>
+          <div class="folha">
+            <form id="fonte-form" class="corpo">
+              <div class="campo">
+                <label for="fonte-ferramenta">Fonte</label>
+                <select id="fonte-ferramenta"></select>
+                <p class="apoio" id="fonte-desc"></p>
+              </div>
+              <div id="fonte-campos"></div>
+              <div class="acoes"><button type="submit" class="primario" id="fonte-consultar" disabled>Consultar</button></div>
+            </form>
+            <div id="fonte-resultado" class="corpo" aria-live="polite" hidden></div>
           </div>
         </div>
       </section>
