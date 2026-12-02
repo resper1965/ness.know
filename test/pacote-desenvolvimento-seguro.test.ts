@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { REFERENCIAS_SEM_TEXTO, verbetes } from "../scripts/pacote-desenvolvimento-seguro.mjs";
+import { asvsParaMarkdown, REFERENCIAS_SEM_TEXTO, verbetes } from "../scripts/pacote-desenvolvimento-seguro.mjs";
 
 describe("pacote de desenvolvimento seguro: referências sem texto", () => {
   const t = verbetes();
@@ -18,5 +18,15 @@ describe("pacote de desenvolvimento seguro: referências sem texto", () => {
   });
   it("o OWASP, que tem texto na base, não aparece como referência sem texto", () => {
     expect(t).not.toContain("OWASP");
+  });
+});
+
+describe("ASVS em Markdown", () => {
+  const j = { Version: "5.0.0", Requirements: [{ Shortcode: "V1", Name: "Encoding", Items: [{ Shortcode: "V1.1", Name: "Arquitetura", Items: [{ Shortcode: "V1.1.1", L: "2", Description: "Verify that x." }] }] }] };
+  it("traz capítulo, seção e o requisito com código e nível", () => {
+    const m = asvsParaMarkdown(j);
+    expect(m).toContain("## V1 Encoding");
+    expect(m).toContain("### V1.1 Arquitetura");
+    expect(m).toContain("- **V1.1.1** (nível 2): Verify that x.");
   });
 });
