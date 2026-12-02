@@ -5,7 +5,7 @@
 //   ex.: node scripts/pacote-fda.mjs C:\dev\pacotes\fda-ciberseguranca-dm
 //        node scripts/carregar-pacote.mjs C:\dev\pacotes\fda-ciberseguranca-dm https://know.ness.com.br
 //
-// Baixa: cinco orientações (quatro da FDA e uma da NTIA, em PDF), a seção 524B da lei (govinfo) e o 21 CFR Partes 807 e 820 (eCFR, na data mais recente).
+// Baixa: cinco orientações (quatro da FDA e uma da CISA com parceiros, em PDF), a seção 524B da lei (govinfo) e o 21 CFR Partes 807 e 820 (eCFR, na data mais recente).
 // Licença: conteúdo do site da FDA é domínio público, salvo aviso (fda.gov/about-fda/about-website/website-policies); a lei e o CFR são obras do
 // governo federal dos EUA. A ISO 13485, incorporada pela Parte 820, é protegida e não é baixada. Rodar de novo atualiza os textos do eCFR.
 import { mkdir, writeFile } from "node:fs/promises";
@@ -57,6 +57,18 @@ export function verbetes() {
   return `# Referências citadas pela FDA que não estão na base\n\nEste documento lista referências importantes para a cibersegurança de dispositivos médicos cujo texto a ness. não pode ou não confirmou que pode reproduzir. Há só metadados.\n\n${itens}`;
 }
 
+/** Confere na página da FDA se a orientação ainda é a que o script espera; avisa, nunca interrompe. */
+async function conferirVersaoFda(slug, esperada, nome) {
+  try {
+    const r = await fetch(`https://www.fda.gov/regulatory-information/search-fda-guidance-documents/${slug}`, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(30_000) });
+    const m = (await r.text()).match(/Content current as of:?\s*(?:<[^>]+>\s*)*(\d{2}\/\d{2}\/\d{4})/i);
+    if (!m) return console.log(`AVISO: não consegui ler a data da página da FDA de "${nome}".`);
+    if (m[1] !== esperada) console.log(`AVISO: a página da FDA de "${nome}" mostra conteúdo de ${m[1]} e o script espera ${esperada}: pode haver versão mais nova; confira e atualize o título e a data no script.`);
+  } catch {
+    console.log(`AVISO: não consegui conferir a versão de "${nome}" na página da FDA.`);
+  }
+}
+
 const PACOTE = {
   slug: "fda-ciberseguranca-dm",
   nome: "FDA: cibersegurança de dispositivos médicos",
@@ -73,9 +85,9 @@ Use este pacote para perguntas sobre o que a FDA espera, em cibersegurança, de 
 - **Orientação pós-mercado (28/12/2016):** como monitorar e tratar vulnerabilidades depois da venda, divulgação coordenada e quando uma correção precisa ser comunicada à FDA.
 - **Orientação de software (14/06/2023):** o que a FDA espera da documentação de software de um dispositivo em qualquer submissão, inclusive o 510(k).
 - **Orientação do 510(k) (28/07/2014):** como a FDA avalia a equivalência substancial.
-- **SBOM, elementos mínimos (NTIA, 12/07/2021):** o que uma lista de componentes de software deve conter.
-- **Playbook de modelagem de ameaças (MITRE e MDIC, 2021):** como montar o modelo de ameaças de um dispositivo médico. Reprodução autorizada ao dono da ness. por telefone, em 02/12/2026.
+- **SBOM, elementos mínimos (CISA e parceiros, 29/07/2026):** o que uma lista de componentes de software deve conter. Substitui a versão da NTIA de 2021.
 - **Referências sem texto:** uma lista de normas e guias (ISO 14971, IEC 81001-5-1, AAMI TIR57 e SW96, IEC 62304, ISO 13485 e a rubrica de CVSS do MITRE) que a FDA cita, só com metadados. Diga que o texto não está na base.
+- **Playbook de modelagem de ameaças (MITRE e MDIC, 2021):** como montar o modelo de ameaças de um dispositivo médico.
 - **Seção 524B da lei (21 U.S.C. 360n-2):** a obrigação legal para "dispositivo cibernético": plano de monitoramento, processos de atualização e SBOM.
 - **21 CFR Parte 807 (eCFR):** a Subparte E (§ 807.81 a 807.97) diz quando o 510(k) é exigido, o que ele deve conter e como é o resumo; o restante trata de registro de estabelecimento e listagem.
 - **21 CFR Parte 820, QMSR (eCFR):** o regulamento do sistema de gestão da qualidade, em vigor desde 02/02/2026. Ele é curto porque incorpora a ISO 13485:2016 por referência.
@@ -94,9 +106,20 @@ Use este pacote para perguntas sobre o que a FDA espera, em cibersegurança, de 
 
 export async function montar(pasta) {
   await mkdir(pasta, { recursive: true });
-  const titulos = await (await fetch("https://www.ecfr.gov/api/versioner/v1/titles.json", { headers: { "user-agent": UA } })).json();
-  const data = titulos.titles?.find((t) => t.number === 21)?.up_to_date_as_of ?? new Date().toISOString().slice(0, 10);
+  let data = new Date().toISOString().slice(0, 10);
+  try {
+    const titulos = await (await fetch("https://www.ecfr.gov/api/versioner/v1/titles.json", { headers: { "user-agent": UA }, signal: AbortSignal.timeout(30_000) })).json();
+    data = titulos.titles?.find((t) => t.number === 21)?.up_to_date_as_of ?? data;
+  } catch (e) {
+    console.log(`AVISO: não consegui ler a data mais recente do eCFR (${e.message}); uso a de hoje, ${data}.`);
+  }
   const dmy = data.split("-").reverse().join("/");
+  await Promise.all([
+    conferirVersaoFda("cybersecurity-medical-devices-quality-management-system-considerations-and-content-premarket", "02/03/2026", "cibersegurança pré-mercado"),
+    conferirVersaoFda("content-premarket-submissions-device-software-functions", "06/14/2023", "software"),
+    conferirVersaoFda("510k-program-evaluating-substantial-equivalence-premarket-notifications-510k", "02/05/2018", "510(k) equivalência substancial"),
+    conferirVersaoFda("postmarket-management-cybersecurity-medical-devices", "10/01/2018", "cibersegurança pós-mercado"),
+  ]);
   const documentos = [];
   const pdf = async (arquivo, url, meta) => {
     const b = await baixar(url);
@@ -108,11 +131,10 @@ export async function montar(pasta) {
   await pdf("fda-postmarket-cybersecurity-2016-12.pdf", "https://www.fda.gov/media/95862/download", { titulo: "FDA: Postmarket Management of Cybersecurity in Medical Devices (28/12/2016)", tipo: "orientação", versao: "2016-12-28", vigencia: "vigente; o texto da FDA remete ao 21 CFR 820 (QMSR, em vigor desde 02/02/2026)" });
   await pdf("fda-software-functions-2023-06.pdf", "https://www.fda.gov/media/153781/download", { titulo: "FDA: Content of Premarket Submissions for Device Software Functions (14/06/2023)", tipo: "orientação", versao: "2023-06-14", vigencia: "vigente; o texto da FDA remete ao 21 CFR 820 (QMSR, em vigor desde 02/02/2026)" });
   await pdf("fda-510k-substantial-equivalence-2014-07.pdf", "https://www.fda.gov/media/82395/download", { titulo: "FDA: The 510(k) Program: Evaluating Substantial Equivalence in Premarket Notifications [510(k)] (28/07/2014)", tipo: "orientação", versao: "2014-07-28", vigencia: "vigente na data da carga; confirme se houve revisão" });
-  await pdf("ntia-sbom-minimum-elements-2021-07.pdf", "https://www.ntia.doc.gov/files/ntia/publications/sbom_minimum_elements_report.pdf", { titulo: "NTIA (Departamento de Comércio dos EUA): The Minimum Elements for a Software Bill of Materials (SBOM) (12/07/2021)", tipo: "orientação", versao: "2021-07-12", vigencia: "vigente na data da carga; a CISA pode ter publicado versão mais nova" });
-  // Playbook do MITRE e do MDIC: reprodução autorizada ao dono por telefone (informado em 02/12/2026), sem documento escrito.
+  await pdf("cisa-sbom-minimum-elements-2026-07.pdf", "https://www.ic3.gov/CSA/2026/260729.pdf", { titulo: "CISA, NSA, FBI e parceiros: 2026 Minimum Elements for a Software Bill of Materials (SBOM) (29/07/2026)", tipo: "orientação", versao: "2026-07-29", vigencia: "vigente; substitui os elementos mínimos da NTIA de 2021. O documento é TLP:CLEAR, \"sujeito às regras comuns de direitos autorais\"" });
   // O site do MITRE pode recusar o download (403): nesse caso o pacote sai sem ele, com aviso.
   try {
-    await pdf("mitre-mdic-threat-modeling-playbook-2021-11.pdf", "https://www.mitre.org/sites/default/files/2021-11/Playbook-for-Threat-Modeling-Medical-Devices.pdf", { titulo: "MITRE e MDIC: Playbook for Threat Modeling Medical Devices (11/2021)", tipo: "guia", versao: "2021-11", vigencia: "vigente na data da carga; reprodução autorizada por telefone ao dono da ness. em 02/12/2026" });
+    await pdf("mitre-mdic-threat-modeling-playbook-2021-11.pdf", "https://www.mitre.org/sites/default/files/2021-11/Playbook-for-Threat-Modeling-Medical-Devices.pdf", { titulo: "MITRE e MDIC: Playbook for Threat Modeling Medical Devices (11/2021)", tipo: "guia", versao: "2021-11", vigencia: "vigente na data da carga" });
   } catch (e) {
     console.log(`AVISO: playbook do MITRE não baixado (${e.message}). Baixe o PDF à mão, salve como mitre-mdic-threat-modeling-playbook-2021-11.pdf na pasta e acrescente-o ao documentos.json.`);
   }
@@ -153,5 +175,5 @@ if (process.argv[1]?.endsWith("pacote-fda.mjs")) {
     process.exit(1);
   }
   const n = await montar(pasta);
-  console.log(`${n} documentos em ${pasta}. Agora: node scripts/carregar-pacote.mjs ${pasta} <url-do-app>`);
+  console.log(`${n} documentos em ${pasta}. Agora: node scripts/carregar-pacote.mjs ${pasta} <url-do-app> --sincronizar`);
 }

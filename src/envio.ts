@@ -45,8 +45,18 @@ async function processarEnvio(env: EnvConhecimento, slug: string, f: FormData | 
   if (r.erro) return { resposta: Response.json(r, { status: 422 }) };
   // Recarregar o mesmo título substitui a versão anterior: rodar o carregador de novo não duplica trechos.
   const antigos = await db.prepare("SELECT id FROM documentos WHERE escopo = 'pacote' AND dono = ? AND titulo = ? AND id != ?").bind(slug, titulo, r.id).all<{ id: string }>();
-  for (const a of antigos.results) await apagarDocumento(env, a.id);
-  return { resposta: Response.json({ ...r, substituidos: antigos.results.length }), titulo };
+  // Se uma versão antiga não puder ser apagada, o envio novo vale mesmo assim e a resposta avisa: enviar de novo tenta apagar as que sobraram.
+  const falhas: string[] = [];
+  for (const a of antigos.results) {
+    try {
+      await apagarDocumento(env, a.id);
+    } catch (e) {
+      falhas.push(e instanceof Error ? e.message : String(e));
+      console.warn("envio: versão anterior não apagada", a.id, String(e));
+    }
+  }
+  const aviso = falhas.length ? `${falhas.length} versão(ões) anterior(es) deste título não foi(ram) apagada(s) (${falhas[0].slice(0, 120)}): há trechos duplicados até enviar de novo.` : undefined;
+  return { resposta: Response.json({ ...r, substituidos: antigos.results.length - falhas.length, ...(aviso ? { aviso: [r.aviso, aviso].filter(Boolean).join(" ") } : {}) }), titulo };
 }
 
 const auditar = (db: D1Database, ator: string, acao: string, detalhe: string) => db.prepare("INSERT INTO auditoria (ator, acao, detalhe) VALUES (?, ?, ?)").bind(ator, acao, detalhe).run();

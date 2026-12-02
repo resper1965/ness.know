@@ -106,6 +106,24 @@ describe("chave de envio: o pacote da empresa, e só ele", () => {
     expect((await a.env.DB.prepare("SELECT count(*) AS n FROM documentos WHERE dono = 'cliente-x'").first<{ n: number }>())!.n).toBe(2);
   });
 
+  it("se a versão anterior não puder ser apagada, o envio novo vale, avisa e o próximo envio limpa as sobras", async () => {
+    const a = await ambiente();
+    expect((await pedir(a, "POST", "/api/envio/documentos", { corpo: arquivo("A") })).status).toBe(200);
+    const velho = (await a.env.DB.prepare("SELECT id FROM documentos WHERE dono = 'cliente-x' AND titulo = 'A'").first<{ id: string }>())!.id;
+    await a.env.DB.prepare("INSERT INTO trechos_fts (documento_id, escopo, dono, texto) VALUES (?, 'pacote', 'cliente-x', 'trecho')").bind(velho).run(); // o texto de teste é curto demais para gerar trechos
+    const apagar = a.env.VETORES.deleteByIds;
+    apagar.mockImplementationOnce(async () => {
+      throw new Error("Vectorize 503");
+    });
+    const r = await pedir(a, "POST", "/api/envio/documentos", { corpo: arquivo("A") });
+    expect(r.status).toBe(200);
+    expect(await json(r)).toMatchObject({ substituidos: 0, aviso: expect.stringContaining("Vectorize 503") });
+    const n = async () => (await a.env.DB.prepare("SELECT count(*) AS n FROM documentos WHERE dono = 'cliente-x' AND titulo = 'A'").first<{ n: number }>())!.n;
+    expect(await n()).toBe(2);
+    expect(await json(await pedir(a, "POST", "/api/envio/documentos", { corpo: arquivo("A") }))).toMatchObject({ substituidos: 2 });
+    expect(await n()).toBe(1);
+  });
+
   it("recusa arquivo ausente e arquivo maior que 15 MB", async () => {
     const a = await ambiente();
     expect((await pedir(a, "POST", "/api/envio/documentos", { corpo: new FormData() })).status).toBe(400);
