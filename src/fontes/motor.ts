@@ -54,6 +54,7 @@ export async function purgar(db: D1Database, agora: Date): Promise<void> {
     db.prepare("DELETE FROM coletas WHERE inicio < ?").bind(corte),
     db.prepare("DELETE FROM kev WHERE removido_em IS NOT NULL AND removido_em < ?").bind(corte),
     db.prepare("DELETE FROM cache WHERE expira_em < ?").bind(agora.toISOString()),
+    db.prepare("DELETE FROM consultas_vazias WHERE dia < ?").bind(corte.slice(0, 10)),
     purgarVitimas(db, agora),
     // Exploit que saiu da origem fica marcado e só some 90 dias depois.
     db.prepare("DELETE FROM exploits WHERE removido_em IS NOT NULL AND removido_em < ?").bind(corte),

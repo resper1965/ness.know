@@ -188,6 +188,8 @@ export async function admin(req: Request, env: EnvConhecimento & EnvFontes, emai
   }
 
   // Chaves de envio: a empresa sobe o próprio conteúdo no pacote dela (docs/operacao.md). O token aparece uma vez; no banco fica o hash.
+  if (rota === "GET /api/consultas-vazias")
+    return Response.json((await db.prepare("SELECT consulta, pacotes, sum(chamadas) AS chamadas, max(dia) AS ultimo_dia FROM consultas_vazias WHERE dia >= date('now', '-30 days') GROUP BY consulta, pacotes ORDER BY chamadas DESC, ultimo_dia DESC LIMIT 100").all()).results);
   if (rota === "GET /api/chaves-envio") return Response.json((await db.prepare("SELECT id, nome, pacote, ativo, criado_por, criado_em, usado_em, expira_em FROM chaves_envio ORDER BY ativo DESC, nome").all()).results);
   if (rota === "POST /api/chaves-envio") {
     const b = await corpo(req);

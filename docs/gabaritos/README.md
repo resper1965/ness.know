@@ -20,3 +20,13 @@ Cada resposta esperada foi conferida contra os trechos reais do pacote (existe p
 - A busca semântica sozinha foi a melhor em legislação (83% em 1º) e em crimes (86%); a fusão com pesos iguais foi a melhor em forense (83%). Com 10 a 14 perguntas por pacote a diferença é de uma ou duas perguntas: não é motivo para mudar o padrão.
 - O rerank melhorou dois pacotes e piorou dois: continua desligado.
 - `dispositivos-medicos` está abaixo dos outros por causa da extração do PDF, não da busca: 254 dos 255 trechos têm o rótulo de seção `Page N` (lacuna 2.9 em [lacunas.md](../lacunas.md)).
+
+## Pacotes de dev seguro e FDA (02/12/2026)
+
+`desenvolvimento-seguro.json` (9 perguntas) e `fda-ciberseguranca-dm.json` (7) trazem as respostas esperadas, conferidas no texto dos documentos montados pelos scripts de pacote (ainda sem medição em produção: a nota sai quando uma chave que enxerga os dois pacotes rodar `avaliar-busca.mjs`).
+
+```powershell
+cd C:\dev\ness.know
+node scripts/avaliar-busca.mjs docs/gabaritos/desenvolvimento-seguro.json https://know.ness.com.br desenvolvimento-seguro
+node scripts/avaliar-busca.mjs docs/gabaritos/fda-ciberseguranca-dm.json https://know.ness.com.br fda-ciberseguranca-dm
+```

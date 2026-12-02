@@ -1,0 +1,65 @@
+[
+  {
+    "pergunta": "Qual requisito do ASVS 5.0.0 trata do contexto de codificação de saída para HTML?",
+    "documento": "requisitos por capítulo",
+    "contem": [
+      "V1.2.1"
+    ]
+  },
+  {
+    "pergunta": "Qual capítulo do ASVS cobre autenticação?",
+    "documento": "requisitos por capítulo",
+    "contem": [
+      "V6 Authentication"
+    ]
+  },
+  {
+    "pergunta": "O que o ASVS exige sobre rotação de segredos e o modelo de ameaças da organização?",
+    "documento": "requisitos por capítulo",
+    "contem": [
+      "V13.1.4"
+    ]
+  },
+  {
+    "pergunta": "Qual prática do SSDF pede a revisão de código feita por pessoa?",
+    "documento": "NIST SP 800-218: Secure",
+    "contem": [
+      "PW.7.1"
+    ]
+  },
+  {
+    "pergunta": "Qual prática do SSDF define os requisitos de segurança do software?",
+    "documento": "NIST SP 800-218: Secure",
+    "contem": [
+      "PO.1.1"
+    ]
+  },
+  {
+    "pergunta": "Quais campos identificam um BOM no schema do CycloneDX, como o número de série?",
+    "documento": "CycloneDX 1.7",
+    "contem": [
+      "serialNumber"
+    ]
+  },
+  {
+    "pergunta": "O CycloneDX é qual padrão da Ecma International?",
+    "documento": "CycloneDX: especificação",
+    "contem": [
+      "ECMA-424"
+    ]
+  },
+  {
+    "pergunta": "Qual é o risco AST01 do OWASP Agentic Skills Top 10?",
+    "documento": "visão geral",
+    "contem": [
+      "Malicious Skills"
+    ]
+  },
+  {
+    "pergunta": "O que o OWASP Agentic Skills Top 10 lista como risco de cadeia de suprimentos?",
+    "documento": "visão geral",
+    "contem": [
+      "Supply Chain Compromise"
+    ]
+  }
+]

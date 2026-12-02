@@ -1,0 +1,52 @@
+[
+  {
+    "pergunta": "O que a seção 524B da lei exige de quem submete um dispositivo cibernético?",
+    "documento": "524B",
+    "contem": [
+      "cyber device"
+    ]
+  },
+  {
+    "pergunta": "A orientação pré-mercado de cibersegurança da FDA pede modelagem de ameaças?",
+    "documento": "Quality Management System Considerations",
+    "contem": [
+      "Threat Modeling"
+    ]
+  },
+  {
+    "pergunta": "A orientação pré-mercado exige lista de componentes de software (SBOM)?",
+    "documento": "Quality Management System Considerations",
+    "contem": [
+      "Software Bill of Materials"
+    ]
+  },
+  {
+    "pergunta": "O que a FDA recomenda sobre divulgação coordenada de vulnerabilidades no pós-mercado?",
+    "documento": "Postmarket Management",
+    "contem": [
+      "coordinated vulnerability disclosure"
+    ]
+  },
+  {
+    "pergunta": "Como a FDA trata risco controlado e não controlado de vulnerabilidade no pós-mercado?",
+    "documento": "Postmarket Management",
+    "contem": [
+      "CONTROLLED RISK",
+      "UNCONTROLLED RISK"
+    ]
+  },
+  {
+    "pergunta": "Quais são os elementos mínimos do SBOM de 2026?",
+    "documento": "Minimum Elements for a Software Bill of Materials",
+    "contem": [
+      "Minimum Elements"
+    ]
+  },
+  {
+    "pergunta": "Quais regras do 21 CFR 820 tratam das disposições gerais do sistema de gestão da qualidade?",
+    "documento": "21 CFR Parte 820",
+    "contem": [
+      "Subpart A"
+    ]
+  }
+]
