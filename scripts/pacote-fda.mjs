@@ -106,8 +106,13 @@ Use este pacote para perguntas sobre o que a FDA espera, em cibersegurança, de 
 
 export async function montar(pasta) {
   await mkdir(pasta, { recursive: true });
-  const titulos = await (await fetch("https://www.ecfr.gov/api/versioner/v1/titles.json", { headers: { "user-agent": UA } })).json();
-  const data = titulos.titles?.find((t) => t.number === 21)?.up_to_date_as_of ?? new Date().toISOString().slice(0, 10);
+  let data = new Date().toISOString().slice(0, 10);
+  try {
+    const titulos = await (await fetch("https://www.ecfr.gov/api/versioner/v1/titles.json", { headers: { "user-agent": UA }, signal: AbortSignal.timeout(30_000) })).json();
+    data = titulos.titles?.find((t) => t.number === 21)?.up_to_date_as_of ?? data;
+  } catch (e) {
+    console.log(`AVISO: não consegui ler a data mais recente do eCFR (${e.message}); uso a de hoje, ${data}.`);
+  }
   const dmy = data.split("-").reverse().join("/");
   await Promise.all([
     conferirVersaoFda("cybersecurity-medical-devices-quality-management-system-considerations-and-content-premarket", "02/03/2026", "cibersegurança pré-mercado"),
