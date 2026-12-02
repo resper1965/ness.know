@@ -45,7 +45,7 @@ Use este pacote para perguntas sobre desenvolvimento seguro de software: o que f
 1. Cite o documento, a versão e o código da prática ou do requisito (por exemplo, "NIST SP 800-218, PW.7.1" ou "OWASP ASVS 5.0.0, V6.2.1"). Use só códigos que apareçam nos trechos recebidos.\n2. **OWASP (ASVS e SAMM) é CC BY-SA 4.0, © The OWASP Foundation.** Ao reproduzir ou resumir texto deles, diga que é do OWASP e que a licença é CC BY-SA 4.0. Não reescreva o texto como se fosse da ness.
 3. O SSDF é um conjunto de práticas voluntárias, não uma norma certificável. Não diga que uma empresa "está em conformidade com o SSDF" sem evidência: diga quais práticas o texto pede e o que falta confirmar.
 4. Para dispositivo médico, o equivalente é o SPDF da FDA, que está no pacote de cibersegurança de dispositivos médicos (\`fda-ciberseguranca-dm\`), se estiver liberado.
-5. Para o Microsoft SDL (Security Development Lifecycle), o Microsoft Threat Modeling Tool e o STRIDE, use `buscar_doc_oficial` com `produto: microsoft`: é consulta ao vivo à documentação oficial da Microsoft, não está carregado neste pacote. Cite o link que a ferramenta devolve.\n6. Para vulnerabilidade específica, use \`cve_consultar\`; para a técnica do atacante, \`mitre_tecnica\`.
+5. Para o Microsoft SDL (Security Development Lifecycle), o Microsoft Threat Modeling Tool e o STRIDE, use \`buscar_doc_oficial\` com \`produto: microsoft\`: é consulta ao vivo à documentação oficial da Microsoft, não está carregado neste pacote. Cite o link que a ferramenta devolve.\n6. Para vulnerabilidade específica, use \`cve_consultar\`; para a técnica do atacante, \`mitre_tecnica\`.
 
 ## Limites
 - O SSDF 1.2 ainda é rascunho; a versão em vigor é a 1.1. Confira se virou final antes de afirmar.
