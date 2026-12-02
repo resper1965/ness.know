@@ -1,5 +1,5 @@
 // Filtro da lista de chaves por pacote. Função pura, para a tela de Chaves e para os testes.
-// Chave OAuth não entra: o que ela enxerga vem das regras de Acesso por pessoa, não de uma lista de pacotes.
+// Chave OAuth não entra: o que ela enxerga vem das liberações de Acesso dos colaboradores, não de uma lista de pacotes.
 
 const lerPacotes = (x) => {
   try {

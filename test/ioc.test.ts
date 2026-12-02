@@ -262,6 +262,8 @@ describe("exportar_lista", () => {
 
   it("GET /v1/listas/{tipo}: exige chave, devolve a lista inteira com cabeçalhos de fonte e recusa tipo inválido", async () => {
     const DB = await carregado();
+    vi.useFakeTimers({ toFake: ["Date"] }); // /v1 lê o relógio: os dados de teste são de 25/11/2026 e expiram
+    vi.setSystemTime(T);
     await DB.prepare("INSERT INTO chaves (id, nome, token_hash, pacotes) VALUES ('c1', 'ness.OS', ?, '[]')").bind(await hashToken("nesskb_os")).run();
     const env = { DB, AI: {} as Ai };
     const pedir = (tipo: string, q = "", auth = true) => v1(new Request(`https://x/v1/listas/${tipo}${q}`, { headers: auth ? { authorization: "Bearer nesskb_os" } : {} }), env, `/v1/listas/${tipo}`);

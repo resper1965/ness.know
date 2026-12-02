@@ -338,7 +338,7 @@ function confirmarExclusao(p, g, msg) {
     } catch (err) {
       if (err instanceof SemAcesso) return falhou(err);
       const d = err.dados ?? {};
-      const usos = [...(d.chaves ?? []).map((c) => `chave ${c.nome}`), ...(d.regras ?? []).map((r) => (r.tipo === "padrao" ? "o padrão de acesso" : `regra de ${r.sujeito}`)), ...(d.skills ?? []).map((k) => `skill ${k.nome}`), ...(d.envios ?? []).map((k) => `chave de envio ${k.nome}`)];
+      const usos = [...(d.chaves ?? []).map((c) => `chave ${c.nome}`), ...(d.regras ?? []).map((r) => (r.tipo === "padrao" ? "o que é liberado para todos" : `liberação extra de ${r.sujeito}`)), ...(d.skills ?? []).map((k) => `skill ${k.nome}`), ...(d.envios ?? []).map((k) => `chave de envio ${k.nome}`)];
       aviso.textContent = usos.length ? `${err.message} Ainda usam: ${usos.join(", ")}.` : err.message;
       sim.disabled = digitado.value !== p.slug;
     }
@@ -405,7 +405,7 @@ function desenharChaves() {
   info.replaceChildren();
   if (slug) {
     info.append(`${plural(visiveis.length, "chave", "chaves")} com este pacote.`);
-    if (oauth) info.append(` ${plural(oauth, "chave OAuth fica", "chaves OAuth ficam")} de fora: ${oauth === 1 ? "vale" : "valem"} pelas regras de `, botao("Acesso por pessoa", "texto", () => abrir("acesso", true)), ".");
+    if (oauth) info.append(` ${plural(oauth, "chave OAuth fica", "chaves OAuth ficam")} de fora: ${oauth === 1 ? "vale" : "valem"} pelas liberações da aba `, botao("Acesso dos colaboradores", "texto", () => abrir("acesso", true)), ".");
   }
   $("#lista-chaves").replaceChildren(
     ...(visiveis.length
@@ -462,14 +462,14 @@ function linhaChave(c) {
   const oauth = c.origem === "oauth";
   const slugs = oauth ? [] : lerLista(c.pacotes);
   const restritos = slugs.filter((x) => restricoes[x]).length;
-  const resumo = oauth ? "Pelas regras de Acesso por pessoa" : `${plural(slugs.length, "pacote", "pacotes")}${restritos ? ` · ${restritos} com normas escolhidas` : ""}`;
+  const resumo = oauth ? "Pelas liberações de Acesso dos colaboradores" : `${plural(slugs.length, "pacote", "pacotes")}${restritos ? ` · ${restritos} com normas escolhidas` : ""}`;
 
   const uso = c.usado_em ? el("span", quando(c.usado_em)) : el("span", "nunca", "apoio");
   if (c.usado_em) uso.title = fmtHora.format(dataDe(c.usado_em));
   tr.append(celula(nome), celula(resumo), celula(uso, "esconde-estreito"));
 
   const escopo = oauth
-    ? el("span", `Vale pelas regras de Acesso por pessoa${c.pessoa ? ` (${c.pessoa})` : ""}.`)
+    ? el("span", `Vale pelas liberações de Acesso dos colaboradores${c.pessoa ? ` (${c.pessoa})` : ""}.`)
     : el("div");
   for (const x of slugs) {
     const d = el("div", null, "escopo");
@@ -700,7 +700,7 @@ $("#teste").addEventListener("submit", async (e) => {
   }
 });
 
-/* ---------- Acesso por pessoa (chaves OAuth) ---------- */
+/* ---------- Acesso dos colaboradores (chaves OAuth: liberado para todos e liberação extra por pessoa) ---------- */
 function caixasDePacotes(destino, marcados = []) {
   destino.replaceChildren(
     ...pacotes.map((p) => {
@@ -740,7 +740,7 @@ async function carregarAcesso() {
           tr.append(celula([el("span", r.email, "nome"), el("span", `Definida por ${r.criado_por ?? "—"}`, "sub")]), celula(r.pacotes.length ? r.pacotes.map((s) => nomes[s] ?? s).join(", ") + (so.length ? ` (${so.length} com normas escolhidas)` : "") : el("span", "só o padrão", "apoio")), acao);
           return tr;
         })
-      : [vazio(3, "Nenhuma regra por pessoa", "Todos veem só o padrão acima.")]),
+      : [vazio(3, "Nenhuma liberação extra", "Todos veem só o que está liberado para todos.")]),
   );
 }
 async function salvarRegra(form, caminho, corpo, erroEl) {
@@ -756,7 +756,7 @@ async function salvarRegra(form, caminho, corpo, erroEl) {
     b.disabled = false;
   }
 }
-/** Padrão para todos: só salva com mudança, mostra a diferença, pede confirmação e informa quando salvou. */
+/** Liberado para todos: só salva com mudança, mostra a diferença, pede confirmação e informa quando salvou. */
 let confirmandoPadrao = false;
 let salvoEm = "";
 const nomePacote = (s) => nomes[s] ?? s;
@@ -769,7 +769,7 @@ function atualizarPadrao() {
   prev.textContent = r.texto;
   $("#salvar-padrao").disabled = !mudou;
   if (!mudou) confirmandoPadrao = false;
-  $("#salvar-padrao").textContent = confirmandoPadrao ? "Confirmar para todos" : "Salvar padrão";
+  $("#salvar-padrao").textContent = confirmandoPadrao ? "Confirmar para todos" : "Salvar para todos";
   $("#cancelar-padrao").hidden = !confirmandoPadrao;
 }
 $("#escolha-padrao").addEventListener("change", () => ((confirmandoPadrao = false), (salvoEm = ""), atualizarPadrao()));
@@ -988,7 +988,7 @@ $("#fonte-form").addEventListener("submit", async (e) => {
   await comRetentativa(carregarPacotes, $("#lista-pacotes"), 4, "Não foi possível carregar os pacotes. ");
   await comRetentativa(carregarFontes, $("#lista-fontes"), 5, "Não foi possível carregar as fontes. ");
   await comRetentativa(carregarChaves, $("#lista-chaves"), 3, "Não foi possível carregar as chaves. ");
-  await comRetentativa(carregarAcesso, $("#lista-pessoas"), 3, "Não foi possível carregar as regras de acesso. ");
+  await comRetentativa(carregarAcesso, $("#lista-pessoas"), 3, "Não foi possível carregar as liberações de acesso. ");
   await comRetentativa(carregarEnvio, $("#lista-envio"), 3, "Não foi possível carregar as chaves de envio. ");
   try {
     await carregarConsultaFontes();
