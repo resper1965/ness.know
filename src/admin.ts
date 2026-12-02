@@ -167,6 +167,20 @@ export async function admin(req: Request, env: EnvConhecimento & EnvFontes, emai
     return Response.json({ id, nome, pacotes, documentos: r.v, expira_em: val.v, token });
   }
   const ch = caminho.match(/^\/api\/chaves\/([0-9a-f-]{36})$/);
+  if (ch && req.method === "PATCH") {
+    const b = await corpo(req);
+    const pacotes = slugsDe(b.pacotes);
+    if (!pacotes.length) return erro("informe ao menos um pacote");
+    const existem = await pacotesQueExistem(db, pacotes);
+    const faltam = pacotes.filter((p) => !existem.includes(p));
+    if (faltam.length) return erro(`pacote não existe: ${faltam.join(", ")}`, 404);
+    const r = await validarRestricoes(db, pacotes, b.documentos);
+    if (!r.ok) return erro(r.erro);
+    const u = await db.prepare("UPDATE chaves SET pacotes = ?, documentos = ? WHERE id = ? AND ativo = 1").bind(JSON.stringify(pacotes), JSON.stringify(r.v), ch[1]).run();
+    if (!u.meta.changes) return erro("chave não encontrada", 404);
+    await auditar(db, email, "chave.editar", `${ch[1]}: ${pacotes.join(", ")}`);
+    return Response.json({ id: ch[1], pacotes, documentos: r.v });
+  }
   if (ch && req.method === "DELETE") {
     const r = await db.prepare("UPDATE chaves SET ativo = 0 WHERE id = ?").bind(ch[1]).run();
     if (r.meta.changes) await auditar(db, email, "chave.revogar", ch[1]);

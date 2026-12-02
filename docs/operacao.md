@@ -175,6 +175,11 @@ node scripts/conferir-strm.mjs "<pasta-das-planilhas-2026.1>" https://know.ness.
 - Sem as planilhas da versão anterior (por exemplo, só o zip do SCF 2026.3, que vem em PDF), use `node scripts/conferir-strm.mjs --sem-anterior https://know.ness.com.br`: lista os frameworks de produção, marca como `FALHA` os que têm menos de 3 itens e imprime a amostra com o nome do PDF (`scf-strm-<id>.pdf`) para você conferir à mão. É uma conferência mais fraca: não compara com outra versão.
 - Sorteia 30 itens (`--amostra`) de 3 frameworks (`--frameworks 27002-2022,csf-2,txramp`, trecho do id) e mostra as ligações de antes e de depois, para você conferir à mão contra o PDF ou a planilha.
 
+## CI e deploy pelo GitHub
+
+- **CI:** `ci.yml` roda `npm test` e `npm run check` em PR e no push ao `main`. Em 02/12/2026 as rodadas de `pull_request` deixaram de aparecer nos PRs #69 e #70, sem causa na configuração (o workflow estava ativo); as rodadas de `push` ao `main` rodaram e passaram nos dois merges. Se o CI do PR não aparecer, confira o `main` depois do merge e rode `npm test && npm run check` antes.
+- **Deploy sob demanda:** o workflow `Deploy` (Actions, "Run workflow") roda os testes, aplica as migrações e publica. Precisa dos secrets `CLOUDFLARE_API_TOKEN` (escopo Workers e D1) e `CLOUDFLARE_ACCOUNT_ID`, criados pelo dono; sem eles o job falha sem efeito. A carga de pacotes continua local (precisa de `cloudflared access login`).
+
 ## Rotina
 
 | Tarefa | Como |
