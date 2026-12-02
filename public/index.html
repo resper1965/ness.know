@@ -312,7 +312,7 @@
         <button role="tab" id="tab-envio" aria-controls="envio" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-envio"/></svg>Chaves de envio</button>
         <span class="grupo" role="presentation" aria-hidden="true">Acesso</span>
         <button role="tab" id="tab-chaves" aria-controls="chaves" aria-selected="true"><svg class="i"><use href="#i-chave"/></svg>Chaves<span class="cont" id="n-chaves"></span></button>
-        <button role="tab" id="tab-acesso" aria-controls="acesso" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-usuario"/></svg>Acesso por pessoa</button>
+        <button role="tab" id="tab-acesso" aria-controls="acesso" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-usuario"/></svg>Colaboradores</button>
         <span class="grupo" role="presentation" aria-hidden="true">Usar</span>
         <button role="tab" id="tab-conectar" aria-controls="conectar" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-plug"/></svg>Conectar um agente</button>
         <button role="tab" id="tab-testar" aria-controls="testar" aria-selected="false" tabindex="-1"><svg class="i"><use href="#i-busca"/></svg>Testar a busca</button>
@@ -377,36 +377,36 @@
       </section>
 
       <section class="painel" id="acesso" role="tabpanel" aria-labelledby="tab-acesso" hidden>
-        <header class="banda"><h1>Acesso por pessoa</h1></header>
+        <header class="banda"><h1>Acesso dos colaboradores</h1></header>
         <div class="conteudo">
           <div class="alerta" role="alert"></div>
-          <p class="lead">Define o que cada colaborador vê ao entrar no ness.work com a própria conta, sem criar chave para ele.</p>
-          <details class="como"><summary>Como usar</summary><ol><li>Em Padrão para todos, marque os pacotes que qualquer colaborador pode ver.</li><li>Para uma exceção, informe o e-mail da pessoa e marque os pacotes dela: a regra soma ao padrão.</li><li>A mudança vale na próxima pergunta da pessoa, sem emitir chave de novo.</li><li>Sem nenhuma regra, a pessoa não vê nada.</li></ol></details>
+          <p class="lead">Define o que cada colaborador vê no ness.work com a própria conta. Cada pessoa vê o que está liberado para todos, mais a liberação extra dela, se tiver. Agentes de IA com chave própria ficam na aba Chaves.</p>
+          <details class="como"><summary>Como usar</summary><ol><li>Em Liberado para todos, marque os pacotes que qualquer colaborador pode ver.</li><li>Para dar mais a uma pessoa, use Liberação extra: informe o e-mail e marque os pacotes. Eles somam ao que é de todos.</li><li>A mudança vale na próxima pergunta da pessoa, sem emitir chave de novo.</li><li>Sem nada liberado, a pessoa não vê nada.</li></ol></details>
           <div class="duas">
             <form id="form-padrao" class="folha" novalidate>
-              <div class="topo"><h2>Padrão para todos</h2></div>
+              <div class="topo"><h2>Liberado para todos</h2></div>
               <div class="corpo">
-                <div class="escolha" id="escolha-padrao" role="group" aria-label="Pacotes do padrão"></div>
+                <div class="escolha" id="escolha-padrao" role="group" aria-label="Pacotes liberados para todos"></div>
                 <p class="apoio" id="prev-padrao" role="status"></p>
-                <div class="acoes"><button type="submit" class="primario" id="salvar-padrao" disabled>Salvar padrão</button><button type="button" class="secundario" id="cancelar-padrao" hidden>Cancelar</button></div>
+                <div class="acoes"><button type="submit" class="primario" id="salvar-padrao" disabled>Salvar para todos</button><button type="button" class="secundario" id="cancelar-padrao" hidden>Cancelar</button></div>
                 <p class="erro" id="erro-padrao" role="alert" hidden></p>
               </div>
             </form>
             <form id="form-pessoa" class="folha" novalidate>
-              <div class="topo"><h2>Regra de uma pessoa</h2></div>
+              <div class="topo"><h2>Liberação extra para uma pessoa</h2></div>
               <div class="corpo">
                 <div class="campo">
                   <label for="email-pessoa">E-mail</label>
                   <input id="email-pessoa" type="text" inputmode="email" required maxlength="200" placeholder="nome@ness.com.br" autocomplete="off">
                 </div>
-                <div class="campo"><div class="escolha" id="escolha-pessoa" role="group" aria-label="Pacotes da pessoa"></div></div>
-                <div class="acoes"><button type="submit" class="primario">Salvar regra</button></div>
+                <div class="campo"><div class="escolha" id="escolha-pessoa" role="group" aria-label="Pacotes da liberação extra"></div></div>
+                <div class="acoes"><button type="submit" class="primario">Salvar liberação extra</button></div>
                 <p class="erro" id="erro-pessoa" role="alert" hidden></p>
               </div>
             </form>
           </div>
           <div class="folha">
-            <div class="topo"><h2>Regras por pessoa (somam ao padrão)</h2></div>
+            <div class="topo"><h2>Liberações extras (somam ao que é de todos)</h2></div>
             <table>
               <thead><tr><th>Pessoa</th><th>Pacotes</th><th><span class="oculto">Ações</span></th></tr></thead>
               <tbody id="lista-pessoas"></tbody>

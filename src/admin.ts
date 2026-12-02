@@ -198,7 +198,7 @@ export async function admin(req: Request, env: EnvConhecimento & EnvFontes, emai
     return r.meta.changes ? Response.json({ ok: true }) : erro("chave não encontrada", 404);
   }
 
-  // Acesso por pessoa (chaves emitidas por OAuth): "padrão para todos" e regras por e-mail. Vale já na próxima chamada, sem reemitir chave.
+  // Acesso dos colaboradores (chaves emitidas por OAuth): "liberado para todos" (padrão) e liberação extra por e-mail. Vale já na próxima chamada, sem reemitir chave.
   if (rota === "GET /api/acesso") {
     const linhas = (await db.prepare("SELECT tipo, sujeito, pacotes, documentos, criado_por, criado_em FROM acesso_regras ORDER BY tipo, sujeito").all<{ tipo: string; sujeito: string; pacotes: string; documentos: string; criado_por: string | null; criado_em: string }>()).results;
     const forma = (r: (typeof linhas)[number]) => ({ pacotes: listaDe(r.pacotes), documentos: restricoesDe(r.documentos), criado_por: r.criado_por, criado_em: r.criado_em });

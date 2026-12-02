@@ -61,7 +61,7 @@ Autenticação: `Authorization: Bearer nessup_…`. A chave vale para o pacote d
 curl -H "Authorization: Bearer $CHAVE_DE_ENVIO" -F "arquivo=@politica.pdf" -F "titulo=Política de acesso" https://know.ness.com.br/api/envio/documentos
 ```
 
-## Acesso por pessoa (chaves OAuth)
+## Acesso dos colaboradores (chaves OAuth: padrão e regra por pessoa)
 
 Regras que definem o que uma chave emitida por OAuth enxerga. O padrão vale para todos e a regra da pessoa soma a ele; pacote liberado inteiro por qualquer regra vale inteiro, e restrições por norma do mesmo pacote somam os títulos. Vale na próxima chamada.
 
