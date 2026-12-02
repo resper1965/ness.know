@@ -14,6 +14,7 @@ describe("pacote de desenvolvimento seguro: referências sem texto", () => {
     expect(t).toContain("rascunho");
     expect(t).toContain("ISO/IEC 27034");
     expect(t).toContain("IEC 81001-5-1");
+    expect(t).toContain("Microsoft SDL: Threat Modeling");
   });
   it("o OWASP, que tem texto na base, não aparece como referência sem texto", () => {
     expect(t).not.toContain("OWASP");
