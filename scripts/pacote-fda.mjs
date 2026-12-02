@@ -38,6 +38,25 @@ async function baixar(url, { texto = false } = {}) {
   return corpo;
 }
 
+
+/** Referências cujo texto não está na base (norma paga ou licença não confirmada): só metadados e o endereço da fonte. */
+export const REFERENCIAS_SEM_TEXTO = [
+  { titulo: "ISO 14971: Medical devices: Application of risk management to medical devices", emissor: "ISO", edicao: "2019 (confira a vigente)", escopo: "Gestão de riscos de dispositivos médicos, ao longo de todo o ciclo de vida.", motivo: "norma paga (ISO)" },
+  { titulo: "IEC 81001-5-1: Health software and health IT systems safety, effectiveness and security: Part 5-1: Security: Activities in the product life cycle", emissor: "IEC", edicao: "2021 (confira a vigente)", escopo: "Atividades de segurança no ciclo de vida de software de saúde.", motivo: "norma paga (IEC)" },
+  { titulo: "AAMI TIR57: Principles for medical device security: Risk management", emissor: "AAMI", edicao: "confira a vigente", escopo: "Gestão de riscos de segurança da informação de dispositivos médicos, em complemento à ISO 14971.", motivo: "norma paga (AAMI)" },
+  { titulo: "AAMI SW96: Standard for medical device security: Security risk management for device manufacturers", emissor: "AAMI", edicao: "confira a vigente", escopo: "Gestão de riscos de segurança para fabricantes de dispositivos médicos.", motivo: "norma paga (AAMI)" },
+  { titulo: "IEC 62304: Medical device software: Software life cycle processes", emissor: "IEC", edicao: "confira a vigente", escopo: "Processos do ciclo de vida de software de dispositivo médico.", motivo: "norma paga (IEC)" },
+  { titulo: "ISO 13485: Medical devices: Quality management systems: Requirements for regulatory purposes", emissor: "ISO", edicao: "2016 (confira a vigente)", escopo: "Sistema de gestão da qualidade de dispositivos médicos; a Parte 820 do 21 CFR (QMSR) a incorpora por referência.", motivo: "norma paga (ISO)" },
+  { titulo: "MITRE: Rubric for Applying CVSS to Medical Devices", emissor: "MITRE", edicao: "confira a vigente", escopo: "Como aplicar o CVSS a dispositivos médicos, para classificar vulnerabilidades.", motivo: "licença de reutilização não confirmada" },
+];
+
+export function verbetes() {
+  const itens = REFERENCIAS_SEM_TEXTO.map(
+    (r) => `## ${r.titulo}\n\n- Emissor: ${r.emissor}\n- Edição: ${r.edicao}\n- Escopo: ${r.escopo}\n- Reconhecimento pela FDA: não verificado aqui; consulte o banco de padrões reconhecidos da FDA (https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfStandards/search.cfm)\n- Texto: **não está na base** (${r.motivo}). Diga isso ao usuário e indique a fonte oficial; não responda de memória sobre o conteúdo.\n`,
+  ).join("\n");
+  return `# Referências citadas pela FDA que não estão na base\n\nEste documento lista referências importantes para a cibersegurança de dispositivos médicos cujo texto a ness. não pode ou não confirmou que pode reproduzir. Há só metadados.\n\n${itens}`;
+}
+
 const PACOTE = {
   slug: "fda-ciberseguranca-dm",
   nome: "FDA: cibersegurança de dispositivos médicos",
@@ -55,6 +74,8 @@ Use este pacote para perguntas sobre o que a FDA espera, em cibersegurança, de 
 - **Orientação de software (14/06/2023):** o que a FDA espera da documentação de software de um dispositivo em qualquer submissão, inclusive o 510(k).
 - **Orientação do 510(k) (28/07/2014):** como a FDA avalia a equivalência substancial.
 - **SBOM, elementos mínimos (NTIA, 12/07/2021):** o que uma lista de componentes de software deve conter.
+- **Playbook de modelagem de ameaças (MITRE e MDIC, 2021):** como montar o modelo de ameaças de um dispositivo médico. Reprodução autorizada ao dono da ness. por telefone, em 02/12/2026.
+- **Referências sem texto:** uma lista de normas e guias (ISO 14971, IEC 81001-5-1, AAMI TIR57 e SW96, IEC 62304, ISO 13485 e a rubrica de CVSS do MITRE) que a FDA cita, só com metadados. Diga que o texto não está na base.
 - **Seção 524B da lei (21 U.S.C. 360n-2):** a obrigação legal para "dispositivo cibernético": plano de monitoramento, processos de atualização e SBOM.
 - **21 CFR Parte 807 (eCFR):** a Subparte E (§ 807.81 a 807.97) diz quando o 510(k) é exigido, o que ele deve conter e como é o resumo; o restante trata de registro de estabelecimento e listagem.
 - **21 CFR Parte 820, QMSR (eCFR):** o regulamento do sistema de gestão da qualidade, em vigor desde 02/02/2026. Ele é curto porque incorpora a ISO 13485:2016 por referência.
@@ -66,7 +87,7 @@ Use este pacote para perguntas sobre o que a FDA espera, em cibersegurança, de 
 4. Para vulnerabilidade específica, use \`cve_consultar\`; para a técnica do atacante, \`mitre_tecnica\`.
 
 ## Limites
-- A norma ISO 13485:2016, que a Parte 820 incorpora por referência, é protegida por direito autoral e não está aqui. Sobre o conteúdo da ISO 13485, diga que não está na base.
+- As normas pagas (ISO 13485, ISO 14971, IEC 62304, IEC 81001-5-1, AAMI TIR57 e SW96) são protegidas por direito autoral e não estão aqui; só há metadados em \`referencias-sem-texto\`. Sobre o conteúdo delas, diga que não está na base.
 - Os textos do eCFR não são a edição oficial do CFR: confira a edição oficial antes de citar em documento formal. As orientações são de 2016 e de 02/2026 e a lei é a edição 2023 do US Code: confirme se houve revisão antes de afirmar vigência.
 - Não é aconselhamento regulatório. Quem decide o que submeter é o fabricante, com assessoria especializada.
 `;
@@ -88,6 +109,13 @@ export async function montar(pasta) {
   await pdf("fda-software-functions-2023-06.pdf", "https://www.fda.gov/media/153781/download", { titulo: "FDA: Content of Premarket Submissions for Device Software Functions (14/06/2023)", tipo: "orientação", versao: "2023-06-14", vigencia: "vigente; o texto da FDA remete ao 21 CFR 820 (QMSR, em vigor desde 02/02/2026)" });
   await pdf("fda-510k-substantial-equivalence-2014-07.pdf", "https://www.fda.gov/media/82395/download", { titulo: "FDA: The 510(k) Program: Evaluating Substantial Equivalence in Premarket Notifications [510(k)] (28/07/2014)", tipo: "orientação", versao: "2014-07-28", vigencia: "vigente na data da carga; confirme se houve revisão" });
   await pdf("ntia-sbom-minimum-elements-2021-07.pdf", "https://www.ntia.doc.gov/files/ntia/publications/sbom_minimum_elements_report.pdf", { titulo: "NTIA (Departamento de Comércio dos EUA): The Minimum Elements for a Software Bill of Materials (SBOM) (12/07/2021)", tipo: "orientação", versao: "2021-07-12", vigencia: "vigente na data da carga; a CISA pode ter publicado versão mais nova" });
+  // Playbook do MITRE e do MDIC: reprodução autorizada ao dono por telefone (informado em 02/12/2026), sem documento escrito.
+  // O site do MITRE pode recusar o download (403): nesse caso o pacote sai sem ele, com aviso.
+  try {
+    await pdf("mitre-mdic-threat-modeling-playbook-2021-11.pdf", "https://www.mitre.org/sites/default/files/2021-11/Playbook-for-Threat-Modeling-Medical-Devices.pdf", { titulo: "MITRE e MDIC: Playbook for Threat Modeling Medical Devices (11/2021)", tipo: "guia", versao: "2021-11", vigencia: "vigente na data da carga; reprodução autorizada por telefone ao dono da ness. em 02/12/2026" });
+  } catch (e) {
+    console.log(`AVISO: playbook do MITRE não baixado (${e.message}). Baixe o PDF à mão, salve como mitre-mdic-threat-modeling-playbook-2021-11.pdf na pasta e acrescente-o ao documentos.json.`);
+  }
   const u524 = "https://www.govinfo.gov/content/pkg/USCODE-2023-title21/html/USCODE-2023-title21-chap9-subchapV-partA-sec360n-2.htm";
   await writeFile(join(pasta, "fdca-524b-21usc360n-2.html"), await baixar(u524, { texto: true }));
   documentos.push({ arquivo: "fdca-524b-21usc360n-2.html", titulo: "FD&C Act, seção 524B (21 U.S.C. 360n-2): Ensuring cybersecurity of devices", tipo: "lei", versao: "US Code, edição 2023", vigencia: "vigente na edição 2023 do US Code; confirme se houve alteração depois", fonte: u524 });
@@ -110,6 +138,8 @@ export async function montar(pasta) {
     await writeFile(join(pasta, arquivo), texto);
     documentos.push({ arquivo, titulo, tipo: "regulamento", versao: `eCFR ${data}`, vigencia, fonte: `https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-${parte}` });
   }
+  await writeFile(join(pasta, "referencias-sem-texto.md"), verbetes());
+  documentos.push({ arquivo: "referencias-sem-texto.md", titulo: "Referências citadas pela FDA que não estão na base (só metadados)", tipo: "referência", versao: "2026-12", vigencia: "lista de 02/12/2026", fonte: "https://open.fda.gov" });
   await writeFile(join(pasta, "pacote.json"), JSON.stringify(PACOTE, null, 2));
   await writeFile(join(pasta, "instrucoes.md"), INSTRUCOES);
   await writeFile(join(pasta, "documentos.json"), JSON.stringify(documentos, null, 2));
