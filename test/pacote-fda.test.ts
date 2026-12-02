@@ -33,6 +33,6 @@ describe("verbetes das referências sem texto", () => {
     expect(t).not.toMatch(/reconhecida pela FDA\b(?!;)/);
   });
   it("lista as normas pagas do pedido e a rubrica do MITRE", () => {
-    for (const n of ["ISO 14971", "IEC 81001-5-1", "AAMI TIR57", "AAMI SW96", "IEC 62304", "ISO 13485", "Rubric for Applying CVSS"]) expect(t).toContain(n);
+    for (const n of ["ISO 14971", "IEC 81001-5-1", "AAMI TIR57", "AAMI SW96", "IEC 62304", "ISO 13485", "Rubric for Applying CVSS", "Playbook for Threat Modeling"]) expect(t).toContain(n);
   });
 });
