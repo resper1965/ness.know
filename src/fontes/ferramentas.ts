@@ -8,6 +8,7 @@ import { carregarSkills, lerSkill, listarSkills } from "./skills-fabricante";
 import { internetEstado } from "./radar";
 import { ransomwareAtividade } from "./ransomware";
 import { fda510kConsultar } from "./fda510k";
+import { opencreConsultar } from "./opencre";
 import { rfcConsultar } from "./rfc";
 import { statusProvedor } from "./status";
 import { atorAmeaca, carregarAtores, seloAtores } from "./atores";
@@ -389,6 +390,19 @@ export const FERRAMENTAS_FONTES = [
     annotations: { readOnlyHint: true },
   },
   {
+    name: "opencre_consultar",
+    description:
+      "OpenCRE (OWASP, ao vivo): liga o mesmo requisito de segurança entre padrões (ASVS, NIST 800-53, ISO 27001, CWE, CCM, DSOMM...). Com `cre` (ex.: 616-305, desenvolvimento seguro), devolve o nome e as seções de cada padrão ligadas a ele. Com `termo` (em inglês, ex.: session management), devolve seções e CREs que casam. Use para ir de um requisito ao equivalente em outro padrão. As ligações podem citar versão antiga do padrão (ASVS 4.0.3): confira o código na versão em uso.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        cre: { type: "string", description: "id do CRE, formato 616-305" },
+        termo: { type: "string", description: "texto livre em inglês, quando não souber o CRE" },
+      },
+    },
+    annotations: { readOnlyHint: true },
+  },
+  {
     name: "rfc_consultar",
     description:
       "RFC do IETF pelo número (ao vivo, rfc-editor.org): título, status (Internet Standard, Proposed Standard...), resumo, quem o obsoletou ou atualizou, e erratas. Com `termo`, devolve até 3 trechos do texto oficial, sem modificação. Para roteamento e VPN: BGP-4 é o 4271, OSPFv2 o 2328, IPsec o 4301. Confira `obsoleta_por` e `atualizada_por` antes de afirmar o comportamento atual de um protocolo; cite o número do RFC e o link.",
@@ -518,6 +532,10 @@ export async function chamarFonte(env: EnvFontes, nome: string, args: Record<str
   }
   if (nome === "fda_510k_consultar") {
     const r = await fda510kConsultar(env, args, agora, fetch);
+    return "erro" in r ? erro(String(r.erro)) : json(r);
+  }
+  if (nome === "opencre_consultar") {
+    const r = await opencreConsultar(env, args, agora, fetch);
     return "erro" in r ? erro(String(r.erro)) : json(r);
   }
   if (nome === "rfc_consultar") {

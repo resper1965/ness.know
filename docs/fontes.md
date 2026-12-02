@@ -160,6 +160,12 @@ Consulta ao vivo a `api.fda.gov/device/510k` (176.830 registros em 23/11/2026). 
 
 O pacote `desenvolvimento-seguro` é montado por `scripts/pacote-desenvolvimento-seguro.mjs` (ver docs/operacao.md). **Licença, lida em 02/12/2026:** o PDF do NIST SP 800-218 diz que a publicação "is not subject to copyright in the United States" e que a atribuição ao NIST é apreciada; o 800-218A é do mesmo órgão e do mesmo tipo (obra do governo federal dos EUA). O SSDF 1.2 (rascunho de 17/12/2025) fica de fora até virar final. **OWASP ASVS 5.0.0 e SAMM v2.0 entram a pedido do dono (02/12/2026)** e são **CC BY-SA 4.0**: o PDF do ASVS diz "Copyright © 2008-2025 The OWASP Foundation. This document is released under the Creative Commons Attribution-ShareAlike 4.0 International License. For any reuse or distribution, you must clearly communicate the license terms of this work to others", e o site do SAMM diz "published under the CC BY-SA 4.0 license". O que isso exige: **atribuição** ao OWASP e **comunicar a licença** a quem reutiliza (por isso o título de cada documento traz "CC BY-SA 4.0" e as instruções mandam citar o OWASP e a licença); e, se a ness. **publicar texto adaptado** deles, esse texto também terá de ser CC BY-SA. Os documentos entram sem alteração; trechos recuperados por busca são excertos do original. Não é parecer jurídico. O BSIMM não foi lido e não entra. ISO/IEC 27034 e IEC 81001-5-1 são normas pagas, só como verbete.
 
+Em 02/12/2026 o pacote ganhou: o **ASVS 5.0.0 em Markdown**, gerado do JSON oficial (345 requisitos, um por linha, com código e nível); o **CycloneDX** (README e JSON Schema 1.7 da especificação ECMA-424); e o **OWASP Agentic Skills Top 10** (v1.0-2026, em incubadora: README, checklist e estudos de caso). Cada documento novo grava `lido_em`.
+
+### OpenCRE (ao vivo)
+
+Ferramenta `opencre_consultar`, consulta a `www.opencre.org/rest/v1` (sem chave, cache de 24 h, migração 0025). Com `cre` (ex.: 616-305) devolve as seções de cada padrão ligadas ao requisito comum (até 4 por padrão) e os CREs relacionados; com `termo` (em inglês) devolve seções e CREs que casam (até 10, sem as regras de ferramentas como o ZAP). As ligações são da comunidade e o ASVS aparece na 4.0.3, não na 5.0.0: confira o código.
+
 ### Pacote da FDA (cibersegurança de dispositivo médico)
 
 O pacote `fda-ciberseguranca-dm` é montado por `scripts/pacote-fda.mjs` (ver docs/operacao.md) e entra pelo script de carga, não pelo catálogo de fontes. **Licenças, lidas em 01 e 02/12/2026:**
@@ -212,7 +218,7 @@ Base embutida, como o ATT&CK: `scripts/gerar-wazuh.mjs <pasta-ruleset> <tag> <co
 
 ## Adicionar uma fonte nova
 
-1. Confirme a licença e os termos (redistribuição, uso comercial, atribuição) e se exige chave. Sem termos claros, não entra.
+1. Registre a origem (URL), a data da leitura e se exige chave. A licença é decisão do dono (02/12/2026): não bloqueia a carga; anote a que o próprio site declarar, sem ficar presa a ela.
 2. Escreva o adaptador em `src/fontes/<fonte>.ts`: uma função `Adaptador` que baixa (use `baixar`, que já faz o condicional), valida o formato **antes** de gravar, limpa os textos com `limpar`, grava com `gravarEmLotes` e devolve `{ alterado, itens, versao?, etag? }`. Erro lançado vira `ultimo_erro` sem tocar no que já estava gravado.
 3. Registre-o em `ADAPTADORES` (`src/fontes/motor.ts`) e acrescente a linha em `fontes` numa migração nova (`INSERT INTO fontes …`: id, nome, URL, licença, termos, atribuição, `ordem`, `frequencia_min`, `ttl_horas`).
 4. Se a fonte tem dados próprios, crie a tabela na mesma migração e leia-a numa ferramenta em `src/fontes/ferramentas.ts`, sempre devolvendo `selo` da fonte.

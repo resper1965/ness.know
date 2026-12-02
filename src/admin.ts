@@ -86,6 +86,7 @@ async function regraDe(db: D1Database, b: Record<string, unknown>): Promise<Vali
 export const CONSULTAVEIS: [string, string][] = [
   ["fda_510k_consultar", "FDA 510(k)"],
   ["rfc_consultar", "RFC do IETF"],
+  ["opencre_consultar", "OpenCRE (requisitos entre padrões)"],
   ["kev_buscar", "Vulnerabilidades exploradas (KEV)"],
   ["mitre_tecnica", "Técnica MITRE ATT&CK"],
   ["wazuh_regra", "Regra do Wazuh"],
