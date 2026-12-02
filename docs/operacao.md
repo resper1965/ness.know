@@ -77,6 +77,9 @@ Cada empresa tem um **pacote** e uma **chave** só dela. O filtro é aplicado no
 
 ## Carregar ou atualizar pacotes
 
+**Pacote da FDA (cibersegurança de dispositivo médico):** `node scripts/pacote-fda.mjs <pasta>` baixa das fontes oficiais (fda.gov, govinfo e eCFR) as duas orientações, a seção 524B e o 21 CFR 807 e 820, e escreve `pacote.json`, `instrucoes.md` e `documentos.json` na pasta, prontos para o `carregar-pacote.mjs`. Rodar de novo atualiza os textos do eCFR. A ISO 13485, que a Parte 820 incorpora, não é baixada (direito autoral).
+
+
 Cada pacote é uma pasta com estes arquivos:
 
 ```
