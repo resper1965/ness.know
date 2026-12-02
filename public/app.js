@@ -486,6 +486,7 @@ function linhaChave(c) {
   corpo.append(linhaDetalhe("Último uso", c.usado_em ? fmtHora.format(dataDe(c.usado_em)) : "nunca"), linhaDetalhe("Chamadas", `${plural(c.chamadas_30d ?? 0, "chamada", "chamadas")} em 30 dias`));
   if (c.ativo) {
     const acao = el("div", null, "acao-chave");
+    if (!oauth) acao.append(botao("Editar pacotes", "secundario pequeno", (e) => editarPacotes(c, e.currentTarget.parentElement, slugs, restricoes)));
     acao.append(botao("Revogar chave", "secundario pequeno", (e) => confirmarRevogacao(c, e.currentTarget.parentElement)));
     corpo.append(acao);
   }
@@ -496,6 +497,38 @@ function linhaChave(c) {
   return [tr, detalhe];
 }
 $("#ver-revogadas").addEventListener("click", () => ((verRevogadas = !verRevogadas), desenharChaves()));
+
+// Troca os pacotes de uma chave de agente sem emitir outra; o token continua o mesmo. Normas escolhidas de um pacote que fica são mantidas.
+function editarPacotes(c, td, atuais, restricoes) {
+  const caixa = el("div", null, "confirma");
+  const marcas = pacotes.map((p) => {
+    const rotulo = el("label", null, "escopo");
+    const i = el("input");
+    i.type = "checkbox";
+    i.checked = atuais.includes(p.slug);
+    i.dataset.slug = p.slug;
+    rotulo.append(i, el("span", ` ${p.nome}`));
+    return rotulo;
+  });
+  const voltar = () => desenharChaves();
+  const salvar = botao("Salvar", "pequeno", async () => {
+    const escolhidos = marcas.map((m) => m.firstChild).filter((i) => i.checked).map((i) => i.dataset.slug);
+    if (!escolhidos.length) return falhou(new Error("Escolha ao menos um pacote."));
+    const documentos = Object.fromEntries(Object.entries(restricoes).filter(([s]) => escolhidos.includes(s)));
+    salvar.disabled = true;
+    salvar.textContent = "Salvando…";
+    try {
+      await api(`/api/chaves/${c.id}`, { method: "PATCH", body: JSON.stringify({ pacotes: escolhidos, documentos }) });
+      await carregarChaves();
+    } catch (err) {
+      falhou(err);
+      voltar();
+    }
+  });
+  caixa.append(...marcas, botao("Cancelar", "secundario pequeno", voltar), salvar);
+  td.replaceChildren(caixa);
+  caixa.addEventListener("keydown", (e) => e.key === "Escape" && voltar());
+}
 
 function confirmarRevogacao(c, td) {
   const caixa = el("span", null, "confirma");

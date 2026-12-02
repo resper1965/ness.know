@@ -149,7 +149,7 @@ Skill é instrução que o agente executa com o acesso da pessoa. Por isso entra
   npm test && npm run check
   ```
   Revise o diff, abra o PR e faça o deploy.
-- **Atribuição:** toda resposta traz a atribuição à MITRE. Só o domínio Enterprise está na base (ICS e Mobile ficam de fora; um id desses responde que não consta).
+- **Atribuição:** toda resposta traz a atribuição à MITRE. Estão na base os domínios Enterprise (padrão) e ICS (`dominio: "ics"`, ATT&CK 20.1, 104 técnicas, gerado em 02/12/2026 por `node scripts/gerar-attack.mjs --dominio=ics`); Mobile fica de fora. Os ids do ICS são T08xx e, na versão 20, também T16xx e T17xx.
 - **Ligação com as ameaças:** `ioc_consultar` liga a família de malware ao software do ATT&CK quando o nome ou apelido coincide (ex.: Emotet = S0367), sem afirmar mais que o nome.
 
 ### FDA 510(k) (openFDA)

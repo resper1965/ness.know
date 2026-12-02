@@ -41,7 +41,12 @@ export interface DadosAttack {
 }
 
 /** A base fica num módulo carregado só quando alguém pergunta de ATT&CK (o arquivo tem ~2 MB). */
-export const carregarAttack = async (): Promise<DadosAttack> => (await import("./dados/attack-enterprise.json")).default as unknown as DadosAttack;
+export const DOMINIOS_ATTACK = ["enterprise", "ics"] as const;
+export type DominioAttack = (typeof DOMINIOS_ATTACK)[number];
+export const carregarAttack = async (dominio: DominioAttack = "enterprise"): Promise<DadosAttack> =>
+  (dominio === "ics" ? (await import("./dados/attack-ics.json")).default : (await import("./dados/attack-enterprise.json")).default) as unknown as DadosAttack;
+
+const NOME_DOMINIO: Record<string, string> = { "enterprise-attack": "Enterprise", "ics-attack": "ICS" };
 
 const UM_DIA = 86_400_000;
 export const IDADE_MAX_DIAS = 200; // o ATT&CK sai ~2 vezes por ano
@@ -51,11 +56,11 @@ export function seloMitre(d: DadosAttack, agora: Date): Selo {
   const dias = Math.max(0, Math.round(idade / UM_DIA));
   return {
     sistema: "ness.know",
-    fonte: `MITRE ATT&CK ${d.meta.dominio === "enterprise-attack" ? "Enterprise" : d.meta.dominio}`,
+    fonte: `MITRE ATT&CK ${NOME_DOMINIO[d.meta.dominio] ?? d.meta.dominio}`,
     versao: d.meta.versao,
     coletado_em: d.meta.gerado_em,
     frescor: `base embutida, gerada há ${dias} dias (ATT&CK ${d.meta.versao ?? "?"}, modificado em ${d.meta.modificado?.slice(0, 10) ?? "?"})`,
-    citar: `Fonte: MITRE ATT&CK Enterprise v${d.meta.versao}, ${d.meta.url}`,
+    citar: `Fonte: MITRE ATT&CK ${NOME_DOMINIO[d.meta.dominio] ?? d.meta.dominio} v${d.meta.versao}, ${d.meta.url}`,
     atribuicao: d.meta.atribuicao,
     url: d.meta.url,
     ...(idade > IDADE_MAX_DIAS * UM_DIA ? { aviso: `Base do ATT&CK gerada há ${dias} dias: pode haver versão mais nova (regenere com scripts/gerar-attack.mjs).` } : {}),

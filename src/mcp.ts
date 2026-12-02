@@ -161,7 +161,14 @@ async function chamar(env: EnvMcp, cliente: Cliente, nome: string, args: Record<
     const limite = Math.min(Math.max(Math.floor(Number(args.limite)) || 8, 1), 20); // inteiro: vai para o LIMIT do SQLite
     const alvos = slugs.map((dono) => ({ escopo: "pacote" as const, dono, ...(cliente.documentos[dono] ? { titulos: cliente.documentos[dono] } : {}) }));
     const r = await buscarEm(env, alvos, consulta, { limite, rerank: env.BUSCA_RERANK === "1", minimo: env.BUSCA_MINIMO && Number.isFinite(Number(env.BUSCA_MINIMO)) ? Number(env.BUSCA_MINIMO) : undefined });
-    if (!r.length) return texto(JSON.stringify({ trechos: [], aviso: "Nada encontrado nos pacotes liberados." })); // mesmo formato do resultado
+    if (!r.length) {
+      await env.DB
+        .prepare("INSERT INTO consultas_vazias (dia, consulta, pacotes) VALUES (date('now'), ?, ?) ON CONFLICT (dia, consulta, pacotes) DO UPDATE SET chamadas = chamadas + 1")
+        .bind(consulta.slice(0, 120), slugs.join(","))
+        .run()
+        .catch(() => undefined); // medir nunca derruba a resposta
+      return texto(JSON.stringify({ trechos: [], aviso: "Nada encontrado nos pacotes liberados." })); // mesmo formato do resultado
+    }
     // JSON com uma fonte por trecho ({sistema, consulta, ref, coletado_em}): quem cita (ex.: ness.brain) confere a ref.
     const coletado_em = new Date().toISOString();
     const trechos = await Promise.all(

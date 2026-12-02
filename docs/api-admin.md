@@ -16,6 +16,8 @@ Erros vêm como `{ "erro": "mensagem" }`: `400` para entrada inválida, `401` se
 | --- | --- |
 | `GET /api/chaves` | Lista as chaves: `id`, `nome`, `pacotes` (JSON), `documentos` (JSON), `ativo`, `criado_por`, `criado_em`, `usado_em` (atualizado no máximo uma vez por hora), `expira_em` (UTC, nulo se não expira), `origem` (`agente` ou `oauth`), `pessoa` e `cliente_oauth` (só nas emitidas por OAuth), `chamadas_30d` (chamadas autenticadas ao `/mcp` nos últimos 30 dias) |
 | `POST /api/chaves` | Cria uma chave. Devolve o `token` **uma única vez** |
+| `GET /api/consultas-vazias` | As consultas de `buscar_conhecimento` sem resultado nos últimos 30 dias (até 100): `consulta` (até 120 caracteres), `pacotes`, `chamadas`, `ultimo_dia`. Mostra onde falta conteúdo; não traz chave nem pessoa. Apagadas depois de 90 dias |
+| `PATCH /api/chaves/:id` | Troca os pacotes de uma chave de agente ativa, sem emitir outra (o token continua o mesmo). Corpo `{ "pacotes": ["slug"], "documentos": { "slug": ["título"] } }`; `documentos` é opcional. Recusa lista vazia (400), pacote inexistente e chave revogada ou inexistente (404). Grava `chave.editar` em `auditoria` |
 | `DELETE /api/chaves/:id` | Revoga a chave. O efeito é imediato e a chave não volta a valer. Grava em `auditoria` quem revogou |
 
 Corpo do `POST /api/chaves`:

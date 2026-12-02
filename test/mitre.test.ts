@@ -131,3 +131,18 @@ describe("base embutida do ATT&CK (a gerada de verdade)", () => {
     expect(JSON.parse(readFileSync("src/fontes/dados/attack-enterprise.json", "utf8")).meta.dominio).toBe("enterprise-attack");
   });
 });
+
+describe("ATT&CK ICS", () => {
+  it("mitre_tecnica com dominio ics usa a base de ICS e cita o domínio", async () => {
+    const DB = bancoTeste(...migracoes());
+    const ics = async (args: Record<string, unknown>) => chamarFonte({ DB } as never, "mitre_tecnica", args, T);
+    const r = await ics({ consulta: "T0800", dominio: "ics" });
+    expect(r?.isError).toBeFalsy();
+    const j = JSON.parse(r!.content[0].text);
+    expect(j.resultado).toMatchObject({ id: "T0800", nome: "Activate Firmware Update Mode" });
+    expect(j.fontes[0].fonte).toBe("MITRE ATT&CK ICS");
+    const ent = JSON.parse((await ics({ consulta: "T1059.001" }))!.content[0].text);
+    expect(ent.fontes[0].fonte).toBe("MITRE ATT&CK Enterprise");
+    expect((await ics({ consulta: "T0800", dominio: "mobile" }))?.isError).toBe(true);
+  });
+});
