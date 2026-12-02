@@ -5,7 +5,7 @@
 //   ex.: node scripts/pacote-fda.mjs C:\dev\pacotes\fda-ciberseguranca-dm
 //        node scripts/carregar-pacote.mjs C:\dev\pacotes\fda-ciberseguranca-dm https://know.ness.com.br
 //
-// Baixa: duas orientações da FDA (PDF), a seção 524B da lei (govinfo) e o 21 CFR Partes 807 e 820 (eCFR, na data mais recente).
+// Baixa: cinco orientações (quatro da FDA e uma da NTIA, em PDF), a seção 524B da lei (govinfo) e o 21 CFR Partes 807 e 820 (eCFR, na data mais recente).
 // Licença: conteúdo do site da FDA é domínio público, salvo aviso (fda.gov/about-fda/about-website/website-policies); a lei e o CFR são obras do
 // governo federal dos EUA. A ISO 13485, incorporada pela Parte 820, é protegida e não é baixada. Rodar de novo atualiza os textos do eCFR.
 import { mkdir, writeFile } from "node:fs/promises";
@@ -52,6 +52,9 @@ Use este pacote para perguntas sobre o que a FDA espera, em cibersegurança, de 
 ## O que há aqui
 - **Orientação pré-mercado (03/02/2026):** o que entregar na submissão (plano de segurança, SBOM, modelagem de ameaças, testes) e as considerações do sistema de gestão da qualidade. Substitui a versão de 27/06/2025.
 - **Orientação pós-mercado (28/12/2016):** como monitorar e tratar vulnerabilidades depois da venda, divulgação coordenada e quando uma correção precisa ser comunicada à FDA.
+- **Orientação de software (14/06/2023):** o que a FDA espera da documentação de software de um dispositivo em qualquer submissão, inclusive o 510(k).
+- **Orientação do 510(k) (28/07/2014):** como a FDA avalia a equivalência substancial.
+- **SBOM, elementos mínimos (NTIA, 12/07/2021):** o que uma lista de componentes de software deve conter.
 - **Seção 524B da lei (21 U.S.C. 360n-2):** a obrigação legal para "dispositivo cibernético": plano de monitoramento, processos de atualização e SBOM.
 - **21 CFR Parte 807 (eCFR):** a Subparte E (§ 807.81 a 807.97) diz quando o 510(k) é exigido, o que ele deve conter e como é o resumo; o restante trata de registro de estabelecimento e listagem.
 - **21 CFR Parte 820, QMSR (eCFR):** o regulamento do sistema de gestão da qualidade, em vigor desde 02/02/2026. Ele é curto porque incorpora a ISO 13485:2016 por referência.
@@ -82,6 +85,9 @@ export async function montar(pasta) {
   };
   await pdf("fda-premarket-cybersecurity-2026-02.pdf", "https://www.fda.gov/media/119933/download", { titulo: "FDA: Cybersecurity in Medical Devices: Quality Management System Considerations and Content of Premarket Submissions (03/02/2026)", tipo: "orientação", versao: "2026-02-03", vigencia: "vigente; substitui a versão de 27/06/2025" });
   await pdf("fda-postmarket-cybersecurity-2016-12.pdf", "https://www.fda.gov/media/95862/download", { titulo: "FDA: Postmarket Management of Cybersecurity in Medical Devices (28/12/2016)", tipo: "orientação", versao: "2016-12-28", vigencia: "vigente; o texto da FDA remete ao 21 CFR 820 (QMSR, em vigor desde 02/02/2026)" });
+  await pdf("fda-software-functions-2023-06.pdf", "https://www.fda.gov/media/153781/download", { titulo: "FDA: Content of Premarket Submissions for Device Software Functions (14/06/2023)", tipo: "orientação", versao: "2023-06-14", vigencia: "vigente; o texto da FDA remete ao 21 CFR 820 (QMSR, em vigor desde 02/02/2026)" });
+  await pdf("fda-510k-substantial-equivalence-2014-07.pdf", "https://www.fda.gov/media/82395/download", { titulo: "FDA: The 510(k) Program: Evaluating Substantial Equivalence in Premarket Notifications [510(k)] (28/07/2014)", tipo: "orientação", versao: "2014-07-28", vigencia: "vigente na data da carga; confirme se houve revisão" });
+  await pdf("ntia-sbom-minimum-elements-2021-07.pdf", "https://www.ntia.doc.gov/files/ntia/publications/sbom_minimum_elements_report.pdf", { titulo: "NTIA (Departamento de Comércio dos EUA): The Minimum Elements for a Software Bill of Materials (SBOM) (12/07/2021)", tipo: "orientação", versao: "2021-07-12", vigencia: "vigente na data da carga; a CISA pode ter publicado versão mais nova" });
   const u524 = "https://www.govinfo.gov/content/pkg/USCODE-2023-title21/html/USCODE-2023-title21-chap9-subchapV-partA-sec360n-2.htm";
   await writeFile(join(pasta, "fdca-524b-21usc360n-2.html"), await baixar(u524, { texto: true }));
   documentos.push({ arquivo: "fdca-524b-21usc360n-2.html", titulo: "FD&C Act, seção 524B (21 U.S.C. 360n-2): Ensuring cybersecurity of devices", tipo: "lei", versao: "US Code, edição 2023", vigencia: "vigente na edição 2023 do US Code; confirme se houve alteração depois", fonte: u524 });
