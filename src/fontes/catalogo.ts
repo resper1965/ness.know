@@ -123,8 +123,8 @@ export const FERRAMENTAS_FONTES = [
   {
     name: "mitre_tecnica",
     description:
-      "MITRE ATT&CK (Enterprise, base embutida): por id (T1059.001, G0016, S0367, M1042, TA0006) ou por termo (PowerShell, APT29, Emotet, Credential Access). Devolve descrição, táticas, plataformas, detecção, mitigações, subtécnicas, grupos e software associados, com URL oficial e a versão da base. Com um termo ambíguo devolve candidatos; consulte pelo id para o detalhe. Relato público de grupo ou software não prova que o ambiente do cliente foi afetado.",
-    inputSchema: { type: "object", properties: { consulta: { type: "string", description: "id ou termo, em inglês de preferência (ex.: T1059.001, PowerShell, APT29)" } }, required: ["consulta"] },
+      "MITRE ATT&CK (Enterprise ou ICS, base embutida; Mobile não está na base): por id (T1059.001, G0016, S0367, M1042, TA0006) ou por termo (PowerShell, APT29, Emotet, Credential Access). Devolve descrição, táticas, plataformas, detecção, mitigações, subtécnicas, grupos e software associados, com URL oficial e a versão da base. Com um termo ambíguo devolve candidatos; consulte pelo id para o detalhe. Relato público de grupo ou software não prova que o ambiente do cliente foi afetado.",
+    inputSchema: { type: "object", properties: { consulta: { type: "string", description: "id ou termo, em inglês de preferência (ex.: T1059.001, PowerShell, APT29)" }, dominio: { type: "string", enum: ["enterprise", "ics"], description: "base do ATT&CK; padrão enterprise. Use ics para sistemas de controle industrial (ex.: T0800)" } }, required: ["consulta"] },
     annotations: { readOnlyHint: true },
   },
   {

@@ -3,7 +3,7 @@ import { type EnvFontes, limpar, selo, type Selo, viaCache } from "./base";
 import { buscarDocOficial } from "./docs";
 import { exportarLista, filtroLista, iocConsultar, iocNovidades, MAX_VALORES, NOTA_IOC } from "./ioc";
 import { enriquecerHashes } from "./circl";
-import { carregarAttack, mitreTecnica, seloMitre } from "./mitre";
+import { carregarAttack, type DominioAttack, DOMINIOS_ATTACK, mitreTecnica, seloMitre } from "./mitre";
 import { carregarSkills, lerSkill, listarSkills } from "./skills-fabricante";
 import { internetEstado } from "./radar";
 import { ransomwareAtividade } from "./ransomware";
@@ -333,7 +333,9 @@ export async function chamarFonte(env: EnvFontes, nome: string, args: Record<str
     return json({ formato: f.formato, tipo: f.tipo, total: r.total, retornadas: r.retornadas, ...(r.omitidos ? { omitidos: r.omitidos, aviso_omitidos: "Itens com ':' (IPv6) não cabem na chave da lista CDB e foram omitidos." } : {}), ...(r.total > r.retornadas + r.omitidos ? { aviso_truncada: "Lista cortada no limite; use GET /v1/listas/{tipo} para a lista inteira." } : {}), conteudo: r.linhas.join("\n"), aviso_aplicacao: "O ness.know não bloqueia nada. Aplique pelo processo de aprovação do ness.OS.", ...(r.aviso_licenca ? { aviso_licenca: r.aviso_licenca } : {}), fontes: r.fontes, nota: NOTA_IOC });
   }
   if (nome === "mitre_tecnica") {
-    const r = mitreTecnica(await carregarAttack(), args, agora);
+    const dominio = args.dominio === undefined || args.dominio === "" ? "enterprise" : args.dominio;
+    if (!DOMINIOS_ATTACK.includes(dominio as DominioAttack)) return erro(`dominio deve ser ${DOMINIOS_ATTACK.join(" ou ")}`);
+    const r = mitreTecnica(await carregarAttack(dominio as DominioAttack), args, agora);
     return "erro" in r ? erro(String(r.erro)) : json(r);
   }
   if (nome === "ator_ameaca") {
