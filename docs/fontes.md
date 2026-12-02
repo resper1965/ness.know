@@ -171,7 +171,7 @@ Ferramenta `opencre_consultar`, consulta a `www.opencre.org/rest/v1` (sem chave,
 O pacote `fda-ciberseguranca-dm` é montado por `scripts/pacote-fda.mjs` (ver docs/operacao.md) e entra pelo script de carga, não pelo catálogo de fontes. **Licenças, lidas em 01 e 02/12/2026:**
 - **FDA** (orientações, 510(k), software): o conteúdo do site da FDA é domínio público, salvo aviso (`fda.gov/about-fda/about-website/website-policies`).
 - **Seção 524B, 21 CFR 807 e 820:** obras do governo federal dos EUA (govinfo e eCFR). O eCFR não é a edição oficial do CFR.
-- **Playbook de modelagem de ameaças (MITRE e MDIC, 2021):** o PDF traz "© 2021 THE MITRE CORPORATION and the Medical Device Innovation Consortium (MDIC). All rights reserved" e "Approved for public release; distribution unlimited" (caso 21-3343). A liberação de público não é licença de reuso. Está no pacote por decisão do dono (02/12/2026), que informou ter a autorização do MITRE e do MDIC; **confirmação por escrito pendente.**
+- **Playbook de modelagem de ameaças (MITRE e MDIC, 2021):** o PDF traz "© 2021 THE MITRE CORPORATION and the Medical Device Innovation Consortium (MDIC). All rights reserved" e "Approved for public release; distribution unlimited" (caso 21-3343). A liberação de público não é licença de reuso. Está no pacote por decisão do dono (02/12/2026), que informou ter a autorização do MITRE e do MDIC; **o dono informou em 02/12/2026 que a autorização do MITRE e do MDIC foi dada por escrito** (comunicação do dono; o documento não está no repositório).
 - **SBOM, elementos mínimos (CISA, NSA, FBI e agências de outros países, 29/07/2026):** substitui a versão da NTIA de 2021, que não está mais no pacote. O PDF é TLP:CLEAR e diz que pode ser distribuído sem restrição, "sujeito às regras comuns de direitos autorais"; como há coautores estrangeiros, a redação não esclarece se o texto pode ser reproduzido. **Carregado a pedido do dono em 02/12/2026 ("carregar os documentos mais recentes").**
 - **Só metadados, sem texto:** ISO 14971, IEC 81001-5-1, AAMI TIR57 e SW96, IEC 62304, ISO 13485 (normas pagas) e a rubrica de CVSS do MITRE (licença não confirmada). O reconhecimento pela FDA de cada norma não foi verificado.
 
@@ -228,3 +228,10 @@ Base embutida, como o ATT&CK: `scripts/gerar-wazuh.mjs <pasta-ruleset> <tag> <co
 ## Lacunas e adiamentos
 
 Estão em [lacunas.md](lacunas.md), seção 8: lacunas com as soluções possíveis, decisões já tomadas, limites atuais e melhorias possíveis.
+
+## Decisões do dono de 02/12/2026
+
+- **FDA (playbook do MITRE e do MDIC):** autorização por escrito informada pelo dono; o playbook fica no pacote `fda-ciberseguranca-dm`.
+- **OpenCRE:** manter `opencre_consultar` no ar. Os dados não declaram licença; a decisão é do dono.
+- **abuse.ch:** o uso combinado (base interna de SOC e NOC, sem revenda, sem redistribuição e sem treino de IA) está sendo cumprido, segundo o dono.
+- **Fortinet PSIRT (`avisos_fabricante`):** manter, com o risco assumido pelo dono (decisão de 27/11/2026 reafirmada).
