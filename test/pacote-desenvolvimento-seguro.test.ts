@@ -10,9 +10,12 @@ describe("pacote de desenvolvimento seguro: referências sem texto", () => {
     }
     expect(t.match(/não está na base/g)?.length).toBe(REFERENCIAS_SEM_TEXTO.length);
   });
-  it("trata o SSDF 1.2 como rascunho e lista o OWASP e a IEC 81001-5-1 sem texto", () => {
+  it("trata o SSDF 1.2 como rascunho e lista a ISO/IEC 27034 e a IEC 81001-5-1 sem texto", () => {
     expect(t).toContain("rascunho");
-    expect(t).toContain("OWASP SAMM");
+    expect(t).toContain("ISO/IEC 27034");
     expect(t).toContain("IEC 81001-5-1");
+  });
+  it("o OWASP, que tem texto na base, não aparece como referência sem texto", () => {
+    expect(t).not.toContain("OWASP");
   });
 });
