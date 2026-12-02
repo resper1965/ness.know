@@ -907,6 +907,77 @@ async function comRetentativa(carregar, tbody, colunas, titulo) {
     atualizarFormulario();
   }
 }
+
+/* ---------- Consultar fontes ---------- */
+let ferramentasFonte = [];
+const ROTULOS_CAMPO = { k_numero: "Número K", codigo_produto: "Código do produto", numero: "Número", consulta: "Consulta", termo: "Termo", texto: "Texto", desde: "A partir de (AAAA-MM-DD)", limite: "Quantos resultados", provedor: "Provedor", fornecedor: "Fornecedor", produto: "Produto", fabricante: "Fabricante", pagina: "Página", ransomware: "Ransomware" };
+const rotuloCampo = (c) => `${ROTULOS_CAMPO[c.nome] ?? c.nome.replaceAll("_", " ").replace(/^./, (x) => x.toUpperCase())}${c.obrigatorio ? " *" : ""}`;
+function desenharCamposFonte() {
+  const f = ferramentasFonte.find((x) => x.nome === $("#fonte-ferramenta").value);
+  $("#fonte-desc").textContent = f ? f.descricao : "";
+  $("#fonte-consultar").disabled = !f;
+  $("#fonte-resultado").hidden = true;
+  $("#fonte-campos").replaceChildren(
+    ...(f?.campos ?? []).map((c, i) => {
+      const d = el("div", null, c.tipo === "boolean" ? "campo caixa" : "campo");
+      const id = `fonte-campo-${i}`;
+      const entrada = el("input");
+      Object.assign(entrada, { id, name: c.nome, type: c.tipo === "integer" ? "number" : c.tipo === "boolean" ? "checkbox" : "text", required: c.obrigatorio, autocomplete: "off" });
+      if (c.tipo === "integer") entrada.step = "1";
+      if (c.tipo === "boolean") {
+        const r = el("label", null);
+        r.append(entrada, c.descricao || rotuloCampo(c));
+        d.append(r);
+      } else {
+        const r = el("label", rotuloCampo(c));
+        r.htmlFor = id;
+        d.append(r, entrada);
+        if (c.descricao) d.append(el("p", c.descricao, "apoio"));
+      }
+      return d;
+    }),
+  );
+}
+async function carregarConsultaFontes() {
+  ferramentasFonte = await api("/api/fontes/ferramentas");
+  $("#fonte-ferramenta").replaceChildren(...ferramentasFonte.map((f) => new Option(f.rotulo, f.nome)));
+  desenharCamposFonte();
+}
+$("#fonte-ferramenta").addEventListener("change", desenharCamposFonte);
+$("#fonte-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = ferramentasFonte.find((x) => x.nome === $("#fonte-ferramenta").value);
+  if (!f) return;
+  const args = {};
+  for (const c of f.campos) {
+    const entrada = $("#fonte-campos").querySelector(`[name="${c.nome}"]`);
+    if (c.tipo === "boolean") args[c.nome] = entrada.checked;
+    else if (entrada.value.trim()) args[c.nome] = c.tipo === "integer" ? Number(entrada.value) : entrada.value.trim();
+  }
+  const b = $("#fonte-consultar");
+  b.disabled = true;
+  b.textContent = "Consultando…";
+  const saida = $("#fonte-resultado");
+  try {
+    const j = await api("/api/fontes/consultar", { method: "POST", body: JSON.stringify({ ferramenta: f.nome, args }) });
+    const { fontes, nota, aviso, consultado_em, ...corpo } = j;
+    const partes = [];
+    for (const s of fontes ?? []) partes.push(el("p", s.citar, "apoio"));
+    if (aviso) partes.push(el("p", aviso, "sub vencendo"));
+    partes.push(codigo("fonte-saida", JSON.stringify(corpo, null, 2), true));
+    if (nota) partes.push(el("p", nota, "apoio"));
+    saida.replaceChildren(...partes);
+    saida.hidden = false;
+    saida.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  } catch (err) {
+    saida.hidden = true;
+    falhou(err);
+  } finally {
+    b.textContent = "Consultar";
+    b.disabled = false;
+  }
+});
+
 (async () => {
   $("#lista-chaves").replaceChildren(...esqueleto(3));
   try {
@@ -919,4 +990,10 @@ async function comRetentativa(carregar, tbody, colunas, titulo) {
   await comRetentativa(carregarChaves, $("#lista-chaves"), 3, "Não foi possível carregar as chaves. ");
   await comRetentativa(carregarAcesso, $("#lista-pessoas"), 3, "Não foi possível carregar as regras de acesso. ");
   await comRetentativa(carregarEnvio, $("#lista-envio"), 3, "Não foi possível carregar as chaves de envio. ");
+  try {
+    await carregarConsultaFontes();
+  } catch (err) {
+    if (err instanceof SemAcesso) return falhou(err);
+    $("#fonte-desc").textContent = `Não foi possível carregar as fontes: ${err.message}`;
+  }
 })();
