@@ -4,6 +4,14 @@
     "documento": "requisitos por capítulo",
     "contem": [
       "V1.2.1"
+    ],
+    "aceita": [
+      {
+        "documento": "OWASP ASVS: Application Security Verification Standard",
+        "contem": [
+          "1.2.1"
+        ]
+      }
     ]
   },
   {
@@ -11,6 +19,14 @@
     "documento": "requisitos por capítulo",
     "contem": [
       "V6 Authentication"
+    ],
+    "aceita": [
+      {
+        "documento": "OWASP ASVS: Application Security Verification Standard",
+        "contem": [
+          "V6 Authentication"
+        ]
+      }
     ]
   },
   {
@@ -18,6 +34,14 @@
     "documento": "requisitos por capítulo",
     "contem": [
       "V13.1.4"
+    ],
+    "aceita": [
+      {
+        "documento": "OWASP ASVS: Application Security Verification Standard",
+        "contem": [
+          "13.1.4"
+        ]
+      }
     ]
   },
   {
