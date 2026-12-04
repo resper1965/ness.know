@@ -27,6 +27,7 @@ describe("ASVS em Markdown", () => {
     const m = asvsParaMarkdown(j);
     expect(m).toContain("## V1 Encoding");
     expect(m).toContain("### V1.1 Arquitetura");
+    expect(m).toContain("Capítulo V1 do ASVS (Encoding). Seções: V1.1 Arquitetura.");
     expect(m).toContain("- **V1.1.1** (nível 2): Verify that x.");
   });
 });
