@@ -33,7 +33,8 @@ export const REFERENCIAS_SEM_TEXTO = [
 export function asvsParaMarkdown(j) {
   const capitulos = (j.Requirements ?? []).map((c) => {
     const secoes = (c.Items ?? []).map((s) => `### ${s.Shortcode} ${s.Name}\n\n${(s.Items ?? []).map((r) => `- **${r.Shortcode}** (nível ${r.L}): ${r.Description}`).join("\n")}`).join("\n\n");
-    return `## ${c.Shortcode} ${c.Name}\n\n${secoes}`;
+    const indice = (c.Items ?? []).map((s) => `${s.Shortcode} ${s.Name}`).join("; ");
+    return `## ${c.Shortcode} ${c.Name}\n\nCapítulo ${c.Shortcode} do ASVS (${c.Name}). Seções: ${indice}.\n\n${secoes}`;
   });
   return `# OWASP ASVS ${j.Version}: requisitos por capítulo\n\nCada requisito traz o código e o nível de verificação (1, 2 ou 3). Fonte: JSON oficial do OWASP ASVS ${j.Version}.\n\n${capitulos.join("\n\n")}\n`;
 }
